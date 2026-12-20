@@ -7,6 +7,10 @@
     "developerName": "Kris",
     "localizedDescription": "STUPID ATPROTO THING!!!!",
     "iconURL": "https://depot.tenna.party/listeningbuddies/icon.png",
-    "category": "entertainment"
+    "category": "entertainment",
+    "screenshots": [
+      "https://depot.tenna.party/softwaredistribution/listeningbuddies/screenshot1.png",
+      "https://depot.tenna.party/softwaredistribution/listeningbuddies/screenshot2.png"
+    ]
   }
 }

@@ -1,0 +1,72 @@
+{
+  "name": "tenna.party",
+  "website": "https://tenna.party",
+  "iconURL": "https://tenna.party/pwa/icon-180.png",
+  "apps": [
+    {
+      "name": "tenna.party",
+      "bundleIdentifier": "party.tenna",
+      "developerName": "Kris",
+      "localizedDescription": "A Witchsky fork by @kris.kralsei.stream with niche features. (main)",
+      "iconURL": "https://tenna.party/pwa/icon-180.png",
+      "versions": [
+        {
+          "version": "1.140.0",
+          "buildVersion": "102.2",
+          "date": "2026-12-19T22:51:30.144Z",
+          "downloadURL": "https://depot.tenna.party/tennaparty.ipa",
+          "size": 50531357,
+          "minOSVersion": "16.4",
+          "sha256": "55ef21aa5dab0b8c3f16ee6b0fa544c20bc239d496674f39e47e6591791b3c86"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Used for profile pictures, posts, and other kinds of content.",
+          "NSContactsUsageDescription": "I agree to allow Bluesky to use my contacts for friend discovery until I opt out.",
+          "NSLocalNetworkUsageDescription": "Expo Dev Launcher uses the local network to discover and connect to development servers running on your computer.",
+          "NSLocationWhenInUseUsageDescription": "Bluesky uses your approximate location via GPS to determine the content and features available in your region.",
+          "NSPhotoLibraryAddUsageDescription": "Used to save images to your library.",
+          "NSPhotoLibraryUsageDescription": "Used for profile pictures, posts, and other kinds of content"
+        }
+      },
+      "screenshots": [
+        "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot1.png",
+        "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot2.png",
+        "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot3.png",
+        "https://depot.tenna.party/softwaredistribution/tennaparty/screenshot4.png"
+      ]
+    },
+    {
+      "name": "Listening Buddies (Dev)",
+      "bundleIdentifier": "stream.kralsei.listeningbuddies",
+      "developerName": "Kris",
+      "localizedDescription": "STUPID ATPROTO THING!!!!",
+      "iconURL": "https://depot.tenna.party/listeningbuddies/icon.png",
+      "category": "entertainment",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-12-20T16:01:04Z",
+          "downloadURL": "https://depot.tenna.party/listeningbuddies-dev.ipa",
+          "size": 32001751,
+          "minOSVersion": "16.4",
+          "sha256": "f2a7fdd8974bf7146385dbb19dbeb11cbe7d34e413e30d189c417217f9581810"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSAppleMusicUsageDescription": "Listening Buddies uses your Apple Music library to show how many songs you have.",
+          "NSLocalNetworkUsageDescription": "Expo Dev Launcher uses the local network to discover and connect to development servers running on your computer."
+        }
+      },
+      "screenshots": [
+        "https://depot.tenna.party/softwaredistribution/listeningbuddies/screenshot1.png",
+        "https://depot.tenna.party/softwaredistribution/listeningbuddies/screenshot2.png"
+      ]
+    }
+  ]
+}
