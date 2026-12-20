@@ -7,7 +7,7 @@ public class AppleMusicPlayerModule: Module {
 
     AsyncFunction("getStateAsync") { () -> [String: Any]? in
       guard MPMediaLibrary.authorizationStatus() == .authorized else { return nil }
-      let player = MPMusicPlayerController.systemMusicPlayer
+      let player = MPMusicPlayerController.applicationMusicPlayer
       guard let item = player.nowPlayingItem else { return nil }
 
       return [
@@ -41,8 +41,8 @@ public class AppleMusicPlayerModule: Module {
         return
       }
 
-      // Queue library songs using the system player, including protected and cloud items.
-      let player = MPMusicPlayerController.systemMusicPlayer
+      // Queue library songs using the app's player, including protected and cloud items.
+      let player = MPMusicPlayerController.applicationMusicPlayer
       let queue = MPMusicPlayerMediaItemQueueDescriptor(query: MPMediaQuery.songs())
       queue.startItem = song
       player.setQueue(with: queue)
@@ -55,7 +55,7 @@ public class AppleMusicPlayerModule: Module {
         return
       }
 
-      let player = MPMusicPlayerController.systemMusicPlayer
+      let player = MPMusicPlayerController.applicationMusicPlayer
       if player.playbackState == .playing {
         player.pause()
         promise.resolve(nil)
@@ -73,7 +73,7 @@ public class AppleMusicPlayerModule: Module {
         return
       }
 
-      MPMusicPlayerController.systemMusicPlayer.skipToNextItem()
+      MPMusicPlayerController.applicationMusicPlayer.skipToNextItem()
       promise.resolve(nil)
     }.runOnQueue(.main)
   }
