@@ -1,79 +1,197 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useRef, type PropsWithChildren } from 'react';
-import { Alert } from 'react-native';
+import type { AudioPlayer, AudioStatus } from 'expo-audio';
+import { createContext, useContext, useEffect, useEffectEvent, useRef, useState, type PropsWithChildren } from 'react';
+import { Alert, Platform } from 'react-native';
 
-import { appleMusicPlayer, useMusicPermission, type NowPlayingSong } from './apple-music';
-
-type PlayerCommand = { type: 'play'; id: string } | { type: 'toggle' } | { type: 'next' };
+import { useConnection } from './connection-provider';
+import { getArtworkUrl, getStreamUrl, type NavidromeSong } from './navidrome';
+import { useSongs } from './use-songs';
 
 type PlayerContextValue = {
-  song: NowPlayingSong | null;
+  song: (NavidromeSong & { isPlaying: boolean }) | null;
   available: boolean;
   busy: boolean;
+  failed: boolean;
+  audioUnavailable: boolean;
+  canSkipNext: boolean;
   pendingSongId?: string;
   playSong: (id: string) => void;
   toggle: () => void;
   skipNext: () => void;
 };
 
+const disconnectedPlayer: PlayerContextValue = {
+  song: null,
+  available: false,
+  busy: false,
+  failed: false,
+  audioUnavailable: false,
+  canSkipNext: false,
+  playSong: () => {},
+  toggle: () => {},
+  skipNext: () => {},
+};
+
 const PlayerContext = createContext<PlayerContextValue | null>(null);
-const playerKey = ['apple-music', 'player'] as const;
 
 export function PlayerProvider({ children }: PropsWithChildren) {
+  const { connection } = useConnection();
   const { _ } = useLingui();
-  const client = useQueryClient();
-  const permission = useMusicPermission();
-  const available = !!appleMusicPlayer && !!permission.data?.granted;
-  const commandPending = useRef(false);
+  const { query, items } = useSongs();
+  const [audio, setAudio] = useState<AudioPlayer | null>(null);
+  const [status, setStatus] = useState<AudioStatus | null>(null);
+  const [current, setCurrent] = useState<NavidromeSong | null>(null);
+  const [pendingSongId, setPendingSongId] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [audioUnavailable, setAudioUnavailable] = useState(false);
+  const pending = useRef(false);
+  const active = useRef<AudioPlayer | null>(null);
 
-  const state = useQuery({
-    queryKey: playerKey,
-    queryFn: () => appleMusicPlayer!.getStateAsync(),
-    enabled: available,
-    refetchInterval: 1000,
-  });
-
-  const command = useMutation({
-    mutationFn: async (action: PlayerCommand) => {
-      if (!appleMusicPlayer) throw new Error('Apple Music playback unavailable');
-      switch (action.type) {
-        case 'play': return appleMusicPlayer.playSongAsync(action.id);
-        case 'toggle': return appleMusicPlayer.toggleAsync();
-        case 'next': return appleMusicPlayer.skipNextAsync();
-      }
-    },
-    onError: () => {
-      Alert.alert(_(msg`Playback unavailable`), _(msg`Could not play this song. Check your Apple Music access and try again.`));
-    },
-    onSettled: async () => {
+  useEffect(() => {
+    let disposed = false;
+    let player: AudioPlayer | undefined;
+    let subscription: ReturnType<AudioPlayer['addListener']> | undefined;
+    // Create the external audio resource only on the client after the connection is restored.
+    void Promise.resolve().then(async () => {
+      if (disposed) return;
+      setCurrent(null);
+      setStatus(null);
+      setAudio(null);
+      setBusy(false);
+      setFailed(false);
+      setAudioUnavailable(false);
+      setPendingSongId(undefined);
+      pending.current = false;
+      if (!connection) return;
       try {
-        await client.invalidateQueries({ queryKey: playerKey });
-      } finally {
-        commandPending.current = false;
+        const { createAudioPlayer } = await import('expo-audio');
+        if (disposed) return;
+        player = createAudioPlayer(null);
+        active.current = player;
+        subscription = player.addListener('playbackStatusUpdate', (next) => {
+          setStatus((previous) => previous && previous.playing === next.playing && previous.isBuffering === next.isBuffering
+            && previous.error === next.error && previous.didJustFinish === next.didJustFinish ? previous : next);
+        });
+        setAudio(player);
+      } catch {
+        if (!disposed) setAudioUnavailable(true);
       }
-    },
-  });
+    });
+    return () => {
+      disposed = true;
+      active.current = null;
+      subscription?.remove();
+      player?.clearLockScreenControls();
+      player?.remove();
+    };
+  }, [connection]);
 
-  function run(action: PlayerCommand) {
-    if (!available || commandPending.current) return;
-    commandPending.current = true;
-    command.mutate(action);
+  function reportError() {
+    setFailed(true);
+    Alert.alert(_(msg`Playback unavailable`), _(msg`Could not play this song. Check your Navidrome connection and try again.`));
   }
 
-  const song = available ? state.data ?? null : null;
+  async function run(action: () => Promise<void>, id?: string) {
+    if (!audio || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setPendingSongId(id);
+    setFailed(false);
+    try {
+      await action();
+    } catch {
+      if (active.current === audio) reportError();
+    } finally {
+      if (active.current === audio) {
+        pending.current = false;
+        setBusy(false);
+        setPendingSongId(undefined);
+      }
+    }
+  }
+
+  async function start(song: NavidromeSong) {
+    if (!audio || !connection) return;
+    if (Platform.OS !== 'web') {
+      const { setAudioModeAsync } = await import('expo-audio');
+      await setAudioModeAsync({
+        playsInSilentMode: true,
+        shouldPlayInBackground: true,
+        interruptionMode: 'doNotMix',
+      });
+    }
+    if (active.current !== audio) return;
+    audio.pause();
+    audio.replace({ uri: getStreamUrl(connection, song) });
+    setCurrent(song);
+    audio.setActiveForLockScreen(true, {
+      title: song.title,
+      artist: song.artist,
+      albumTitle: song.album,
+      artworkUrl: song.coverArt ? getArtworkUrl(connection, song.coverArt, 400) : undefined,
+    });
+    audio.play();
+  }
+
+  function toggle() {
+    if (!current || !audio) return;
+    void run(async () => {
+      if (status?.error || failed) return start(current);
+      if (audio.playing) audio.pause();
+      else {
+        if (status?.didJustFinish || (audio.duration > 0 && audio.currentTime >= audio.duration)) await audio.seekTo(0);
+        if (active.current === audio) audio.play();
+      }
+    }, current.id);
+  }
+
+  const currentIndex = items.findIndex((song) => song.id === current?.id);
+  const canSkipNext = currentIndex >= 0 && (currentIndex < items.length - 1 || query.hasNextPage);
+
+  function skipNext() {
+    if (!canSkipNext) return;
+    void run(async () => {
+      let next: NavidromeSong | undefined = items[currentIndex + 1];
+      if (!next && query.hasNextPage) {
+        const result = await query.fetchNextPage({ cancelRefetch: false, throwOnError: true });
+        const knownIds = new Set(items.map((song) => song.id));
+        next = result.data?.pages.flat().find((song) => !knownIds.has(song.id));
+      }
+      if (next && active.current === audio) await start(next);
+    });
+  }
+
+  const onFinish = useEffectEvent(skipNext);
+  useEffect(() => {
+    if (status?.didJustFinish) onFinish();
+  }, [status?.didJustFinish]);
+
+  const onPlaybackError = useEffectEvent(() => {
+    Alert.alert(_(msg`Playback unavailable`), _(msg`Could not play this song. Check your Navidrome connection and try again.`));
+  });
+  useEffect(() => {
+    if (status?.error) onPlaybackError();
+  }, [status?.error]);
 
   return (
-    <PlayerContext.Provider value={{
-      song,
-      available,
-      busy: command.isPending,
-      pendingSongId: command.isPending && command.variables.type === 'play' ? command.variables.id : undefined,
-      playSong: (id) => run(song?.id === id ? { type: 'toggle' } : { type: 'play', id }),
-      toggle: () => run({ type: 'toggle' }),
-      skipNext: () => run({ type: 'next' }),
-    }}>
+    <PlayerContext.Provider value={connection && audio ? {
+      song: current ? { ...current, isPlaying: !!status?.playing } : null,
+      available: true,
+      busy,
+      failed: failed || !!status?.error,
+      audioUnavailable: false,
+      canSkipNext,
+      pendingSongId: pendingSongId ?? (status?.isBuffering && !status.error ? current?.id : undefined),
+      playSong: (id) => {
+        if (current?.id === id) return toggle();
+        const song = items.find((item) => item.id === id);
+        if (song) void run(() => start(song), id);
+      },
+      toggle,
+      skipNext,
+    } : { ...disconnectedPlayer, audioUnavailable }}>
       {children}
     </PlayerContext.Provider>
   );

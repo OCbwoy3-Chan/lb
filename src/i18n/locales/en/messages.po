@@ -7,105 +7,126 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#. placeholder {0}: songs.data
-#: src/components/library-song-count.tsx:54
-#~ msgid "{0, plural, one {# song} other {# songs}}"
-#~ msgstr "{0, plural, one {# song} other {# songs}}"
+#. placeholder {0}: items.length
+#: src/components/library-songs.tsx:41
+msgid "{0, plural, one {# song loaded} other {# songs loaded}}"
+msgstr "{0, plural, one {# song loaded} other {# songs loaded}}"
 
-#: src/components/library-songs.tsx:99
-msgid "{songCount, plural, one {# song} other {# songs}}"
-msgstr "{songCount, plural, one {# song} other {# songs}}"
+#. placeholder {0}: items.length
+#: src/components/library-songs.tsx:41
+msgid "{0, plural, one {# song} other {# songs}}"
+msgstr "{0, plural, one {# song} other {# songs}}"
 
-#: src/app/account.tsx:32
+#: src/app/account.tsx:27
+#: src/app/account.tsx:35
 msgid "Account"
 msgstr "Account"
 
-#: src/components/library-song-count.tsx:62
-#~ msgid "Allow Apple Music access in Settings to see your song count."
-#~ msgstr "Allow Apple Music access in Settings to see your song count."
-
-#: src/components/library-songs.tsx:69
-msgid "Apple Music library access is available in the iOS app."
-msgstr "Apple Music library access is available in the iOS app."
-
-#: src/components/library-songs.tsx:81
-msgid "Apple Music library access requires an iOS development build."
-msgstr "Apple Music library access requires an iOS development build."
-
-#: src/app/account.tsx:24
-msgid "AT Protocol account"
-msgstr "AT Protocol account"
-
-#: src/app/account.tsx:55
+#: src/app/account.tsx:58
+#: src/components/navidrome-settings.tsx:19
+#: src/components/navidrome-settings.tsx:30
+#: src/components/navidrome-settings.tsx:38
+#: src/components/navidrome-settings.tsx:66
+#: src/components/navidrome-settings.tsx:83
 msgid "Cancel"
 msgstr "Cancel"
 
-#: src/app/account.tsx:86
+#: src/components/navidrome-settings.tsx:67
+#: src/components/navidrome-settings.tsx:84
+msgid "Change Server"
+msgstr "Change Server"
+
+#: src/app/account.tsx:89
 msgid "Close account"
 msgstr "Close account"
 
-#: src/components/library-songs.tsx:89
-msgid "Connect Apple Music"
-msgstr "Connect Apple Music"
+#: src/components/library-songs.tsx:31
+msgid "Connect Navidrome"
+msgstr "Connect Navidrome"
 
-#: src/components/library-songs.tsx:87
-msgid "Connect Apple Music to browse and play songs from your library."
-msgstr "Connect Apple Music to browse and play songs from your library."
+#: src/components/library-songs.tsx:29
+msgid "Connect Navidrome to browse and play songs from your library."
+msgstr "Connect Navidrome to browse and play songs from your library."
 
-#: src/components/library-songs.tsx:137
+#: src/components/navidrome-settings.tsx:20
+msgid "Continue"
+msgstr "Continue"
+
+#: src/components/navidrome-settings.tsx:61
+msgid "Could not connect to Navidrome. Check your server address and credentials."
+msgstr "Could not connect to Navidrome. Check your server address and credentials."
+
+#: src/components/navidrome-settings.tsx:76
+msgid "Could not disconnect from Navidrome. Try again."
+msgstr "Could not disconnect from Navidrome. Try again."
+
+#: src/components/library-songs.tsx:80
 msgid "Could not load more songs."
 msgstr "Could not load more songs."
 
-#: src/components/library-songs.tsx:75
-#: src/components/library-songs.tsx:104
-msgid "Could not load your Apple Music library."
-msgstr "Could not load your Apple Music library."
+#: src/components/library-songs.tsx:47
+msgid "Could not load your Navidrome library."
+msgstr "Could not load your Navidrome library."
 
-#: src/music/player-provider.tsx:48
-msgid "Could not play this song. Check your Apple Music access and try again."
-msgstr "Could not play this song. Check your Apple Music access and try again."
+#: src/components/library-songs.tsx:43
+#: src/music/player-provider.tsx:93
+#: src/music/player-provider.tsx:172
+msgid "Could not play this song. Check your Navidrome connection and try again."
+msgstr "Could not play this song. Check your Navidrome connection and try again."
 
-#: src/app/account.tsx:29
+#: src/app/account.tsx:32
 msgid "Could not restore your saved session. Try again."
 msgstr "Could not restore your saved session. Try again."
 
-#: src/app/account.tsx:30
+#: src/app/account.tsx:33
 msgid "Could not sign in. Check your handle and try again."
 msgstr "Could not sign in. Check your handle and try again."
 
-#: src/app/account.tsx:31
+#: src/app/account.tsx:34
 msgid "Could not sign out. Try again."
 msgstr "Could not sign out. Try again."
 
-#: src/app/account.tsx:52
-#~ msgid "Enter your handle, for example alice.bsky.social."
-#~ msgstr "Enter your handle, for example alice.bsky.social."
+#: src/components/navidrome-settings.tsx:85
+msgid "Disconnect"
+msgstr "Disconnect"
 
-#: src/app/account.tsx:53
+#: src/components/navidrome-settings.tsx:29
+msgid "Enter a valid Navidrome server URL, including http:// or https://."
+msgstr "Enter a valid Navidrome server URL, including http:// or https://."
+
+#: src/app/account.tsx:56
 msgid "Enter your handle, for example kris.kralsei.stream."
 msgstr "Enter your handle, for example kris.kralsei.stream."
+
+#: src/components/navidrome-settings.tsx:55
+msgid "Enter your Navidrome username and password."
+msgstr "Enter your Navidrome username and password."
+
+#: src/components/navidrome-settings.tsx:18
+msgid "Enter your server address, for example https://music.example.com."
+msgstr "Enter your server address, for example https://music.example.com."
 
 #: src/i18n/messages.ts:4
 msgid "Home"
 msgstr "Home"
 
-#: src/app/account.tsx:79
-msgid "i hate react native"
-msgstr "i hate react native"
-
 #: src/i18n/messages.ts:7
 msgid "Library"
 msgstr "Library"
+
+#: src/app/account.tsx:82
+msgid "Listening Buddies"
+msgstr "Listening Buddies"
 
 #: src/i18n/messages.ts:5
 msgid "New"
 msgstr "New"
 
-#: src/components/mini-player.tsx:46
+#: src/components/mini-player.tsx:47
 msgid "Next song"
 msgstr "Next song"
 
-#: src/app/account.tsx:24
+#: src/app/account.tsx:27
 msgid "Not logged in"
 msgstr "Not logged in"
 
@@ -117,25 +138,18 @@ msgstr "Not Playing"
 msgid "Open account"
 msgstr "Open account"
 
-#: src/components/library-songs.tsx:89
-msgid "Open Settings"
-msgstr "Open Settings"
-
-#: src/app/account.tsx:78
-#~ msgid "Pair Account"
-#~ msgstr "Pair Account"
-
-#: src/components/library-songs.tsx:149
-#: src/components/mini-player.tsx:29
+#: src/components/library-songs.tsx:92
+#: src/components/mini-player.tsx:30
 msgid "Pause"
 msgstr "Pause"
 
-#: src/components/library-songs.tsx:149
-#: src/components/mini-player.tsx:29
+#: src/components/library-songs.tsx:92
+#: src/components/mini-player.tsx:30
 msgid "Play"
 msgstr "Play"
 
-#: src/music/player-provider.tsx:48
+#: src/music/player-provider.tsx:93
+#: src/music/player-provider.tsx:172
 msgid "Playback unavailable"
 msgstr "Playback unavailable"
 
@@ -143,44 +157,47 @@ msgstr "Playback unavailable"
 msgid "Radio"
 msgstr "Radio"
 
-#: src/components/library-song-count.tsx:67
-#~ msgid "Refresh song count"
-#~ msgstr "Refresh song count"
-
 #: src/i18n/messages.ts:8
 msgid "Search"
 msgstr "Search"
 
-#: src/app/account.tsx:57
+#: src/components/navidrome-settings.tsx:15
+msgid "Select a Navidrome server"
+msgstr "Select a Navidrome server"
+
+#: src/app/account.tsx:60
+#: src/components/navidrome-settings.tsx:40
 msgid "Sign In"
 msgstr "Sign In"
 
-#: src/app/account.tsx:115
-msgid "Sign in using the account you already have on the AT Protocol network."
-msgstr "Sign in using the account you already have on the AT Protocol network."
+#: src/components/navidrome-settings.tsx:37
+#: src/components/navidrome-settings.tsx:65
+msgid "Sign in to Navidrome"
+msgstr "Sign in to Navidrome"
 
-#: src/app/account.tsx:52
+#: src/app/account.tsx:55
 msgid "Sign in with AT Protocol"
 msgstr "Sign in with AT Protocol"
 
-#: src/app/account.tsx:127
+#: src/app/account.tsx:136
 msgid "Sign Out"
 msgstr "Sign Out"
 
-#: src/app/account.tsx:25
-msgid "Tap to sign in with AT Protocol"
-msgstr "Tap to sign in with AT Protocol"
-
-#: src/components/library-songs.tsx:76
-#: src/components/library-songs.tsx:105
-#: src/components/library-songs.tsx:138
+#: src/components/library-songs.tsx:48
+#: src/components/library-songs.tsx:81
+#: src/components/navidrome-settings.tsx:31
+#: src/components/navidrome-settings.tsx:68
 msgid "Try again"
 msgstr "Try again"
 
-#: src/components/library-songs.tsx:101
-msgid "Update your iOS development build to enable playback."
-msgstr "Update your iOS development build to enable playback."
+#: src/components/library-songs.tsx:44
+msgid "Update your development build to enable Navidrome playback."
+msgstr "Update your development build to enable Navidrome playback."
 
-#: src/components/library-songs.tsx:108
+#: src/app/account.tsx:122
+msgid "Your ATProto account is used to scrobble to teal.fm."
+msgstr "Your ATProto account is used to scrobble to teal.fm."
+
+#: src/components/library-songs.tsx:51
 msgid "Your music library is empty."
 msgstr "Your music library is empty."

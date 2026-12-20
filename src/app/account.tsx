@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import { router, Stack } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useEffect } from 'react';
-import { ActivityIndicator, Alert, PlatformColor, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, PlatformColor, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/alf';
@@ -12,8 +12,11 @@ import appIcon from '@/assets/images/icon.png';
 import { useAccount } from '@/auth/account-provider';
 import { useAccountProfile } from '@/auth/profile';
 import { AccountAvatar } from '@/components/account-avatar';
+import { AccountRow } from '@/components/account-row';
+import { NavidromeSettings } from '@/components/navidrome-settings';
 import { AppText } from '@/components/ui';
 import { Trans } from '@lingui/react/macro';
+import { GlassView } from 'expo-glass-effect';
 
 export default function AccountScreen() {
   const { _ } = useLingui();
@@ -21,8 +24,8 @@ export default function AccountScreen() {
   const { did, session, status, error, signIn, signOut, restore } = useAccount();
   const { data: profile } = useAccountProfile();
   const busy = status !== 'idle';
-  const title = profile?.displayName || profile?.handle || (did ? _(msg`AT Protocol account`) : _(msg`Not logged in`));
-  const subtitle = profile?.handle ? `@${profile.handle}` : did ?? _(msg`Tap to sign in with AT Protocol`);
+  const title = profile?.displayName || profile?.handle || (did ? _(msg`Account`) : _(msg`Not logged in`));
+  const subtitle = profile?.handle ? `@${profile.handle}` : did ?? '';
 
   useEffect(() => {
     if (!error) return;
@@ -44,7 +47,7 @@ export default function AccountScreen() {
         void restore();
         return;
       }
-      Alert.alert(title, profile?.handle ? `@${profile.handle}\n${did}` : did);
+      Alert.alert("wip", `TBD\n${did}`);
       return;
     }
 
@@ -77,7 +80,7 @@ export default function AccountScreen() {
             <Image source={appIcon} style={styles.appIcon} contentFit="cover" />
             <AppText accessibilityRole="header" variant="headline" style={styles.title}>
               <Trans>
-                i hate react native
+                Listening Buddies
               </Trans>
             </AppText>
           </View>
@@ -85,34 +88,40 @@ export default function AccountScreen() {
             accessibilityRole="button"
             accessibilityLabel={_(msg`Close account`)}
             onPress={close}
-            style={({ pressed }) => [styles.close, { backgroundColor: palette.surface, opacity: pressed ? 0.7 : 1 }]}
+            style={({ pressed }) => [
+              {
+                width: 44,
+                height: 44,
+                backgroundColor: 'transparent',
+                opacity: pressed ? 0.7 : 1,
+              },
+            ]}
           >
-            <SymbolView name={{ ios: 'xmark' }} size={18} weight="semibold" tintColor={palette.text} />
+            <GlassView
+              glassEffectStyle="regular"
+              isInteractive
+              style={{
+                flex: 1,
+                borderRadius: 44,
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <SymbolView
+                name={{ ios: 'xmark' }}
+                size={18}
+                weight="semibold"
+                tintColor={palette.text}
+              />
+            </GlassView>
           </Pressable>
         </View>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={[styles.card, { backgroundColor: palette.surface }]}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: busy, busy }}
-              disabled={busy}
-              onPress={openAccount}
-              style={({ pressed }) => [styles.accountRow, pressed && styles.pressed]}
-            >
-              <AccountAvatar size={56} />
-              <View style={styles.accountText}>
-                <AppText variant="headline" numberOfLines={2} style={styles.accountTitle}>{title}</AppText>
-                <AppText variant="subheadline" numberOfLines={2} style={styles.mutedText}>{subtitle}</AppText>
-              </View>
-              {busy ? (
-                <ActivityIndicator color={palette.accent} />
-              ) : (
-                <SymbolView name={{ ios: 'chevron.forward' }} size={15} weight="semibold" tintColor="#C7C7CC" />
-              )}
-            </Pressable>
-          </View>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <AccountRow icon={<AccountAvatar size={56} />} title={title} subtitle={subtitle} busy={busy} onPress={openAccount} />
           <AppText variant="caption" style={[styles.footer, styles.mutedText]}>
-            {_(msg`Sign in using the account you already have on the AT Protocol network.`)}
+            <Trans>
+              Your ATProto account is used to scrobble to teal.fm.
+            </Trans>
           </AppText>
 
           {did && (
@@ -128,6 +137,7 @@ export default function AccountScreen() {
               </Pressable>
             </View>
           )}
+          <NavidromeSettings />
         </ScrollView>
       </SafeAreaView>
     </>
@@ -143,9 +153,6 @@ const styles = StyleSheet.create({
   close: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#000000', shadowOpacity: 0.1, shadowRadius: 5, shadowOffset: { width: 0, height: 2 } },
   content: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 24 },
   card: { borderRadius: 24, overflow: 'hidden' },
-  accountRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 16 },
-  accountText: { flex: 1, minWidth: 0, gap: 3 },
-  accountTitle: { fontWeight: '700' },
   mutedText: { color: PlatformColor('secondaryLabel') },
   footer: { paddingHorizontal: 16, paddingTop: 8, lineHeight: 17 },
   signOutCard: { marginTop: 24 },

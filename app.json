@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "LB",
+    "name": "Listening Buddies",
     "slug": "listeningbuddies",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,7 +12,10 @@
       "bundleIdentifier": "stream.kralsei.listeningbuddies",
       "scheme": "place.wisp.listeningbuddies",
       "infoPlist": {
-        "NSAppleMusicUsageDescription": "Listening Buddies uses your Apple Music library to browse and play your songs."
+        "NSLocalNetworkUsageDescription": "Listening Buddies connects to your Navidrome server on your local network.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
       }
     },
     "android": {
@@ -42,9 +45,19 @@
         }
       ],
       [
-        "expo-music-library",
+        "expo-audio",
         {
-          "musicLibraryPermission": "Listening Buddies uses your Apple Music library to browse and play your songs."
+          "enableBackgroundPlayback": true,
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],

@@ -1,93 +1,35 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Plural } from '@lingui/react/macro';
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import * as MusicLibrary from 'expo-music-library';
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useEffect, useMemo } from 'react';
-import { ActivityIndicator, FlatList, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { atoms as a, useTheme } from '@/alf';
 import { pageMessages } from '@/i18n/messages';
-import { appleMusicPlayer, musicPermissionKey, useMusicPermission } from '@/music/apple-music';
+import { useConnection } from '@/music/connection-provider';
 import { usePlayer } from '@/music/player-provider';
+import { useSongs } from '@/music/use-songs';
 import { MusicScreenHeader } from './music-screen';
 import { SongArtwork } from './song-artwork';
 import { AppButton, AppText } from './ui';
 
-const songsKey = ['apple-music', 'songs'] as const;
-
 export default function LibrarySongs() {
   const t = useTheme();
   const { _ } = useLingui();
-  const client = useQueryClient();
-  const permission = useMusicPermission();
-  const granted = permission.data?.granted === true;
+  const { connection, loading } = useConnection();
   const player = usePlayer();
-
-  const connect = useMutation({
-    mutationFn: () => MusicLibrary.requestPermissionsAsync(),
-    onSuccess: (result) => client.setQueryData(musicPermissionKey, result),
-  });
-
-  const songs = useInfiniteQuery({
-    queryKey: songsKey,
-    queryFn: ({ pageParam }) => MusicLibrary.getAssetsAsync({
-      first: 50,
-      after: pageParam,
-      sortBy: ['title', true],
-      availability: 'all',
-      artwork: 'uri',
-    }),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => lastPage.hasNextPage ? lastPage.endCursor : undefined,
-    enabled: granted,
-    staleTime: 30_000,
-  });
-
-  useEffect(() => {
-    if (!granted) return;
-    const subscription = MusicLibrary.addChangeListener(() => {
-      void client.invalidateQueries({ queryKey: songsKey });
-    });
-    return () => subscription.remove();
-  }, [granted, client]);
-
-  const items = useMemo(() => {
-    if (!granted) return [];
-    const uniqueSongs = new Map<string, MusicLibrary.Asset>();
-    for (const page of songs.data?.pages ?? []) {
-      for (const song of page.assets) uniqueSongs.set(song.id, song);
-    }
-    return Array.from(uniqueSongs.values());
-  }, [granted, songs.data]);
-  const songCount = songs.data?.pages[0]?.totalCount ?? 0;
-  const initialLoading = (Platform.OS === 'ios' && permission.isPending) || connect.isPending || (granted && songs.isPending);
+  const { query: songs, items } = useSongs();
 
   function renderStatus() {
-    if (Platform.OS !== 'ios') {
-      return <AppText tone="secondary">{_(msg`Apple Music library access is available in the iOS app.`)}</AppText>;
-    }
-    if (initialLoading) return <ActivityIndicator color={t.palette.accent} />;
-    if (permission.isError || connect.isError) {
+    if (loading || (connection && songs.isPending)) return <ActivityIndicator color={t.palette.accent} />;
+    if (!connection) {
       return (
         <>
-          <AppText tone="secondary">{_(msg`Could not load your Apple Music library.`)}</AppText>
-          <AppButton label={_(msg`Try again`)} onPress={() => { connect.reset(); void permission.refetch(); }} />
-        </>
-      );
-    }
-    if (permission.data === null) {
-      return <AppText tone="secondary">{_(msg`Apple Music library access requires an iOS development build.`)}</AppText>;
-    }
-    if (!granted) {
-      const canAskAgain = permission.data?.canAskAgain !== false;
-      return (
-        <>
-          <AppText tone="secondary">{_(msg`Connect Apple Music to browse and play songs from your library.`)}</AppText>
+          <AppText tone="secondary">{_(msg`Connect Navidrome to browse and play songs from your library.`)}</AppText>
           <AppButton
-            label={canAskAgain ? _(msg`Connect Apple Music`) : _(msg`Open Settings`)}
-            onPress={() => canAskAgain ? connect.mutate() : void Linking.openSettings()}
+            label={_(msg`Connect Navidrome`)}
+            onPress={() => router.push('/account')}
           />
         </>
       );
@@ -95,13 +37,14 @@ export default function LibrarySongs() {
 
     return (
       <>
-        <AppText variant="title" accessibilityLiveRegion="polite">
-          <Plural value={songCount} one="# song" other="# songs" />
-        </AppText>
-        {!appleMusicPlayer && <AppText tone="secondary">{_(msg`Update your iOS development build to enable playback.`)}</AppText>}
+        {songs.data && <AppText variant="title" accessibilityLiveRegion="polite">
+          {songs.hasNextPage ? <Plural value={items.length} one="# song loaded" other="# songs loaded" /> : <Plural value={items.length} one="# song" other="# songs" />}
+        </AppText>}
+        {player.failed && <AppText tone="secondary">{_(msg`Could not play this song. Check your Navidrome connection and try again.`)}</AppText>}
+        {player.audioUnavailable && <AppText tone="secondary">{_(msg`Update your development build to enable Navidrome playback.`)}</AppText>}
         {songs.isError && !songs.isFetchNextPageError && (
           <>
-            <AppText tone="secondary">{_(msg`Could not load your Apple Music library.`)}</AppText>
+            <AppText tone="secondary">{_(msg`Could not load your Navidrome library.`)}</AppText>
             <AppButton label={_(msg`Try again`)} onPress={() => void songs.refetch()} />
           </>
         )}
@@ -115,13 +58,13 @@ export default function LibrarySongs() {
       style={[a.flex_1, t.atoms.bg]}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.list}
-      data={items}
+      data={connection ? items : []}
       keyExtractor={(item) => item.id}
       initialNumToRender={12}
       maxToRenderPerBatch={8}
       windowSize={5}
-      refreshing={granted && songs.isRefetching}
-      onRefresh={granted ? () => void songs.refetch() : undefined}
+      refreshing={!!connection && songs.isRefetching}
+      onRefresh={connection ? () => void songs.refetch() : undefined}
       onEndReached={() => {
         if (songs.hasNextPage && !songs.isFetching && !songs.isFetchNextPageError) void songs.fetchNextPage();
       }}
@@ -145,21 +88,21 @@ export default function LibrarySongs() {
         return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${item.title}, ${item.artist}`}
+            accessibilityLabel={item.artist ? `${item.title}, ${item.artist}` : item.title}
             accessibilityHint={playing ? _(msg`Pause`) : _(msg`Play`)}
             accessibilityState={{ selected, disabled: !player.available || player.busy, busy: pending }}
             disabled={!player.available || player.busy}
             onPress={() => player.playSong(item.id)}
             style={({ pressed }) => [a.px_20, styles.song, pressed && t.atoms.bg_selected]}
           >
-            <SongArtwork id={item.id} hasArtwork={!!item.artworkUri} />
+            <SongArtwork coverArt={item.coverArt} />
             <View style={[a.flex_1, styles.details, { borderBottomColor: t.palette.separator }]}>
               <View style={a.flex_1}>
                 <AppText numberOfLines={1} variant="body" tone={selected ? 'accent' : 'primary'}>{item.title}</AppText>
                 <AppText numberOfLines={1} variant="subheadline" tone="secondary">{item.artist}</AppText>
               </View>
               {pending ? <ActivityIndicator color={t.palette.accent} /> : (
-                <SymbolView name={playing ? { ios: 'pause.fill' } : { ios: 'play.fill' }} size={18} tintColor={selected ? t.palette.accent : t.palette.textSecondary} />
+                <SymbolView name={playing ? { ios: 'pause.fill', android: 'pause', web: 'pause' } : { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }} size={18} tintColor={selected ? t.palette.accent : t.palette.textSecondary} />
               )}
             </View>
           </Pressable>

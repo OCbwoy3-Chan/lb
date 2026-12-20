@@ -12,17 +12,18 @@ import { AppText } from './ui';
 export default function MiniPlayer({ compact = false }: { compact?: boolean }) {
   const t = useTheme();
   const { _ } = useLingui();
-  const { song, busy, available, toggle, skipNext } = usePlayer();
+  const { song, busy, available, canSkipNext, toggle, skipNext } = usePlayer();
   const disabled = !available || !song || busy;
+  const nextDisabled = disabled || !canSkipNext;
 
   return (
     <View style={[a.flex_1, a.flex_row, a.items_center, { paddingHorizontal: compact ? 8 : 12, gap: compact ? 6 : 12 }]}>
-      <SongArtwork id={song?.id} hasArtwork={song?.hasArtwork} size={compact ? 28 : 38} />
+      <SongArtwork coverArt={song?.coverArt} size={32} />
       <View style={a.flex_1}>
         <AppText numberOfLines={1} variant={compact ? 'caption' : 'subheadline'} style={a.font_semibold}>
           {song?.title || _(playerMessages.notPlaying)}
         </AppText>
-        {!compact && !!song?.artist && <AppText numberOfLines={1} variant="caption" tone="secondary">{song.artist}</AppText>}
+        {!!song?.artist && <AppText numberOfLines={1} variant="caption" tone="secondary">{song.artist}</AppText>}
       </View>
       <Pressable
         accessibilityRole="button"
@@ -44,10 +45,10 @@ export default function MiniPlayer({ compact = false }: { compact?: boolean }) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={_(msg`Next song`)}
-          accessibilityState={{ disabled }}
-          disabled={disabled}
+          accessibilityState={{ disabled: nextDisabled }}
+          disabled={nextDisabled}
           onPress={skipNext}
-          style={({ pressed }) => [styles.control, { opacity: disabled || pressed ? 0.4 : 1 }]}
+          style={({ pressed }) => [styles.control, { opacity: nextDisabled || pressed ? 0.4 : 1 }]}
         >
           <SymbolView name={{ ios: 'forward.fill', android: 'skip_next', web: 'skip_next' }} size={24} tintColor={t.palette.text} />
         </Pressable>

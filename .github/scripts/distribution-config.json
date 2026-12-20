@@ -2,10 +2,10 @@
   "stateKey": "softwaredistribution/listeningbuddies.buildstate",
   "ipaKey": "listeningbuddies-dev.ipa",
   "app": {
-    "name": "Listening Buddies (Dev)",
+    "name": "Listening Buddies",
     "bundleIdentifier": "stream.kralsei.listeningbuddies",
     "developerName": "Kris",
-    "localizedDescription": "STUPID ATPROTO THING!!!!",
+    "localizedDescription": "WHERE THE FUCK IS MY ATPROTO?!?!?!??!?",
     "iconURL": "https://depot.tenna.party/listeningbuddies/icon.png",
     "category": "entertainment",
     "screenshots": [
