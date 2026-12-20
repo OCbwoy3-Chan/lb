@@ -15,10 +15,14 @@ type PlayerContextValue = {
   failed: boolean;
   audioUnavailable: boolean;
   canSkipNext: boolean;
+  canSkipPrevious: boolean;
+  recentlyPlayed: NavidromeSong[];
   pendingSongId?: string;
   playSong: (id: string) => void;
   toggle: () => void;
   skipNext: () => void;
+  skipPrevious: () => void;
+  seek: (seconds: number) => void;
 };
 
 const disconnectedPlayer: PlayerContextValue = {
@@ -28,12 +32,20 @@ const disconnectedPlayer: PlayerContextValue = {
   failed: false,
   audioUnavailable: false,
   canSkipNext: false,
+  canSkipPrevious: false,
+  recentlyPlayed: [],
   playSong: () => {},
   toggle: () => {},
   skipNext: () => {},
+  skipPrevious: () => {},
+  seek: () => {},
 };
 
 const PlayerContext = createContext<PlayerContextValue | null>(null);
+const AudioContext = createContext<{ audio: AudioPlayer | null; changeVolume: (volume: number) => void }>({
+  audio: null,
+  changeVolume: () => {},
+});
 
 export function PlayerProvider({ children }: PropsWithChildren) {
   const { connection } = useConnection();
@@ -42,6 +54,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
   const [audio, setAudio] = useState<AudioPlayer | null>(null);
   const [status, setStatus] = useState<AudioStatus | null>(null);
   const [current, setCurrent] = useState<NavidromeSong | null>(null);
+  const [recentlyPlayed, setRecentlyPlayed] = useState<NavidromeSong[]>([]);
   const [pendingSongId, setPendingSongId] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -57,6 +70,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
     void Promise.resolve().then(async () => {
       if (disposed) return;
       setCurrent(null);
+      setRecentlyPlayed([]);
       setStatus(null);
       setAudio(null);
       setBusy(false);
@@ -133,6 +147,7 @@ export function PlayerProvider({ children }: PropsWithChildren) {
       artworkUrl: song.coverArt ? getArtworkUrl(connection, song.coverArt, 400) : undefined,
     });
     audio.play();
+    setRecentlyPlayed((previous) => [song, ...previous.filter((item) => item.id !== song.id)].slice(0, 20));
   }
 
   function toggle() {
@@ -149,6 +164,17 @@ export function PlayerProvider({ children }: PropsWithChildren) {
 
   const currentIndex = items.findIndex((song) => song.id === current?.id);
   const canSkipNext = currentIndex >= 0 && (currentIndex < items.length - 1 || query.hasNextPage);
+
+  function seek(seconds: number) {
+    if (!current || !audio || !Number.isFinite(seconds)) return;
+    const duration = audio.duration;
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    void run(() => audio.seekTo(Math.max(0, Math.min(duration, seconds))));
+  }
+
+  function skipPrevious() {
+    if (currentIndex > 0) void run(() => start(items[currentIndex - 1]));
+  }
 
   function skipNext() {
     if (!canSkipNext) return;
@@ -176,25 +202,61 @@ export function PlayerProvider({ children }: PropsWithChildren) {
   }, [status?.error]);
 
   return (
-    <PlayerContext.Provider value={connection && audio ? {
-      song: current ? { ...current, isPlaying: !!status?.playing } : null,
-      available: true,
-      busy,
-      failed: failed || !!status?.error,
-      audioUnavailable: false,
-      canSkipNext,
-      pendingSongId: pendingSongId ?? (status?.isBuffering && !status.error ? current?.id : undefined),
-      playSong: (id) => {
-        if (current?.id === id) return toggle();
-        const song = items.find((item) => item.id === id);
-        if (song) void run(() => start(song), id);
+    <AudioContext.Provider value={{
+      audio: connection ? audio : null,
+      changeVolume: (volume) => {
+        if (active.current) active.current.volume = volume;
       },
-      toggle,
-      skipNext,
-    } : { ...disconnectedPlayer, audioUnavailable }}>
-      {children}
-    </PlayerContext.Provider>
+    }}>
+      <PlayerContext.Provider value={connection && audio ? {
+        song: current ? { ...current, isPlaying: !!status?.playing } : null,
+        available: true,
+        busy,
+        failed: failed || !!status?.error,
+        audioUnavailable: false,
+        canSkipNext,
+        canSkipPrevious: currentIndex > 0,
+        recentlyPlayed,
+        pendingSongId: pendingSongId ?? (status?.isBuffering && !status.error ? current?.id : undefined),
+        playSong: (id) => {
+          if (current?.id === id) return toggle();
+          const song = items.find((item) => item.id === id);
+          if (song) void run(() => start(song), id);
+        },
+        toggle,
+        skipNext,
+        skipPrevious,
+        seek,
+      } : { ...disconnectedPlayer, audioUnavailable }}>
+        {children}
+      </PlayerContext.Provider>
+    </AudioContext.Provider>
   );
+}
+
+// Subscribe only where the timeline is visible, keeping library and tab updates
+// independent of the frequent playback-position events.
+export function usePlaybackTimeline() {
+  const { audio, changeVolume } = useContext(AudioContext);
+  const [status, setStatus] = useState<AudioStatus | null>(() => audio?.currentStatus ?? null);
+  const [volume, setVolume] = useState(() => audio?.volume ?? 1);
+
+  useEffect(() => {
+    if (!audio) return;
+    const subscription = audio.addListener('playbackStatusUpdate', setStatus);
+    return () => subscription.remove();
+  }, [audio]);
+
+  return {
+    position: audio && status && Number.isFinite(status.currentTime) ? status.currentTime : 0,
+    duration: audio && status && Number.isFinite(status.duration) ? status.duration : 0,
+    volume,
+    setVolume: (value: number) => {
+      if (!audio) return;
+      changeVolume(value);
+      setVolume(value);
+    },
+  };
 }
 
 export function usePlayer() {

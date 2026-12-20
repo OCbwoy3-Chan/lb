@@ -22,6 +22,10 @@ msgstr "{0, plural, one {# song} other {# songs}}"
 msgid "Account"
 msgstr "Account"
 
+#: src/app/(tabs)/index.tsx:104
+msgid "Browse library"
+msgstr "Browse library"
+
 #: src/app/account.tsx:58
 #: src/components/navidrome-settings.tsx:19
 #: src/components/navidrome-settings.tsx:30
@@ -40,10 +44,16 @@ msgstr "Change Server"
 msgid "Close account"
 msgstr "Close account"
 
+#: src/app/player.tsx:43
+msgid "Close player"
+msgstr "Close player"
+
+#: src/app/(tabs)/index.tsx:57
 #: src/components/library-songs.tsx:31
 msgid "Connect Navidrome"
 msgstr "Connect Navidrome"
 
+#: src/app/(tabs)/index.tsx:56
 #: src/components/library-songs.tsx:29
 msgid "Connect Navidrome to browse and play songs from your library."
 msgstr "Connect Navidrome to browse and play songs from your library."
@@ -64,13 +74,15 @@ msgstr "Could not disconnect from Navidrome. Try again."
 msgid "Could not load more songs."
 msgstr "Could not load more songs."
 
+#: src/app/(tabs)/index.tsx:61
 #: src/components/library-songs.tsx:47
 msgid "Could not load your Navidrome library."
 msgstr "Could not load your Navidrome library."
 
+#: src/app/player.tsx:143
 #: src/components/library-songs.tsx:43
-#: src/music/player-provider.tsx:93
-#: src/music/player-provider.tsx:172
+#: src/music/player-provider.tsx:107
+#: src/music/player-provider.tsx:198
 msgid "Could not play this song. Check your Navidrome connection and try again."
 msgstr "Could not play this song. Check your Navidrome connection and try again."
 
@@ -106,6 +118,10 @@ msgstr "Enter your Navidrome username and password."
 msgid "Enter your server address, for example https://music.example.com."
 msgstr "Enter your server address, for example https://music.example.com."
 
+#: src/app/(tabs)/index.tsx:71
+msgid "From your library"
+msgstr "From your library"
+
 #: src/i18n/messages.ts:4
 msgid "Home"
 msgstr "Home"
@@ -118,13 +134,26 @@ msgstr "Library"
 msgid "Listening Buddies"
 msgstr "Listening Buddies"
 
+#: src/app/player.tsx:101
+msgid "Load more songs"
+msgstr "Load more songs"
+
+#: src/app/(tabs)/index.tsx:102
+msgid "More to explore"
+msgstr "More to explore"
+
 #: src/i18n/messages.ts:5
 msgid "New"
 msgstr "New"
 
-#: src/components/mini-player.tsx:47
+#: src/app/player.tsx:133
+#: src/components/mini-player.tsx:52
 msgid "Next song"
 msgstr "Next song"
+
+#: src/app/player.tsx:86
+msgid "No upcoming songs"
+msgstr "No upcoming songs"
 
 #: src/app/account.tsx:27
 msgid "Not logged in"
@@ -134,28 +163,52 @@ msgstr "Not logged in"
 msgid "Not Playing"
 msgstr "Not Playing"
 
+#: src/app/player.tsx:47
+msgid "Now playing"
+msgstr "Now playing"
+
 #: src/components/account-button.tsx:12
 msgid "Open account"
 msgstr "Open account"
 
+#: src/components/mini-player.tsx:22
+msgid "Open player"
+msgstr "Open player"
+
+#: src/app/(tabs)/index.tsx:79
+#: src/app/player.tsx:130
 #: src/components/library-songs.tsx:92
-#: src/components/mini-player.tsx:30
+#: src/components/mini-player.tsx:35
 msgid "Pause"
 msgstr "Pause"
 
+#: src/app/(tabs)/index.tsx:79
+#: src/app/player.tsx:130
 #: src/components/library-songs.tsx:92
-#: src/components/mini-player.tsx:30
+#: src/components/mini-player.tsx:35
 msgid "Play"
 msgstr "Play"
 
-#: src/music/player-provider.tsx:93
-#: src/music/player-provider.tsx:172
+#: src/app/player.tsx:118
+msgid "Playback position"
+msgstr "Playback position"
+
+#: src/music/player-provider.tsx:107
+#: src/music/player-provider.tsx:198
 msgid "Playback unavailable"
 msgstr "Playback unavailable"
+
+#: src/app/player.tsx:127
+msgid "Previous song"
+msgstr "Previous song"
 
 #: src/i18n/messages.ts:6
 msgid "Radio"
 msgstr "Radio"
+
+#: src/app/(tabs)/index.tsx:102
+msgid "Recently played"
+msgstr "Recently played"
 
 #: src/i18n/messages.ts:8
 msgid "Search"
@@ -183,6 +236,7 @@ msgstr "Sign in with AT Protocol"
 msgid "Sign Out"
 msgstr "Sign Out"
 
+#: src/app/(tabs)/index.tsx:62
 #: src/components/library-songs.tsx:48
 #: src/components/library-songs.tsx:81
 #: src/components/navidrome-settings.tsx:31
@@ -190,14 +244,28 @@ msgstr "Sign Out"
 msgid "Try again"
 msgstr "Try again"
 
+#: src/app/player.tsx:67
+msgid "Up next"
+msgstr "Up next"
+
+#: src/app/(tabs)/index.tsx:123
 #: src/components/library-songs.tsx:44
 msgid "Update your development build to enable Navidrome playback."
 msgstr "Update your development build to enable Navidrome playback."
+
+#: src/app/player.tsx:139
+msgid "Volume"
+msgstr "Volume"
 
 #: src/app/account.tsx:122
 msgid "Your ATProto account is used to scrobble to teal.fm."
 msgstr "Your ATProto account is used to scrobble to teal.fm."
 
+#: src/app/(tabs)/index.tsx:66
 #: src/components/library-songs.tsx:51
 msgid "Your music library is empty."
 msgstr "Your music library is empty."
+
+#: src/app/(tabs)/index.tsx:55
+msgid "Your music lives here"
+msgstr "Your music lives here"

@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
+import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -18,13 +19,17 @@ export default function MiniPlayer({ compact = false }: { compact?: boolean }) {
 
   return (
     <View style={[a.flex_1, a.flex_row, a.items_center, { paddingHorizontal: compact ? 8 : 12, gap: compact ? 6 : 12 }]}>
-      <SongArtwork coverArt={song?.coverArt} size={32} />
-      <View style={a.flex_1}>
-        <AppText numberOfLines={1} variant={compact ? 'caption' : 'subheadline'} style={a.font_semibold}>
-          {song?.title || _(playerMessages.notPlaying)}
-        </AppText>
-        {!!song?.artist && <AppText numberOfLines={1} variant="caption" tone="secondary">{song.artist}</AppText>}
-      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={_(msg`Open player`)}
+        onPress={() => router.push('/player')}
+        style={({ pressed }) => [styles.song, pressed && { opacity: 0.65 }]}>
+        <SongArtwork coverArt={song?.coverArt} size={compact ? 30 : 40} />
+        <View style={a.flex_1}>
+          <AppText numberOfLines={1} variant={compact ? 'caption' : 'subheadline'} style={a.font_semibold}>
+            {song?.title || _(playerMessages.notPlaying)}
+          </AppText>
+          {!!song?.artist && <AppText numberOfLines={1} variant="caption" tone="secondary">{song.artist}</AppText>}
+        </View>
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={song?.isPlaying ? _(msg`Pause`) : _(msg`Play`)}
@@ -58,6 +63,7 @@ export default function MiniPlayer({ compact = false }: { compact?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  song: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   control: { alignItems: 'center', justifyContent: 'center', width: 44, height: 44 },
   compactControl: { width: 32, height: 38 },
 });
