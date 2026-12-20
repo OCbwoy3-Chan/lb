@@ -2,33 +2,37 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { Plural } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { requireOptionalNativeModule } from 'expo';
+import * as MusicLibrary from 'expo-music-library';
 import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
 
 import { atoms as a, useTheme } from '@/alf';
-
-const appleMusic = Platform.OS === 'ios'
-  ? requireOptionalNativeModule<{
-      getSongCount(): Promise<number | null>;
-      requestAccess(): Promise<boolean>;
-    }>('AppleMusicLibrary')
-  : null;
 
 export default function LibrarySongCount() {
   const t = useTheme();
   const { _ } = useLingui();
   const songs = useQuery({
     queryKey: ['apple-music', 'song-count'],
-    queryFn: () => appleMusic?.getSongCount() ?? Promise.resolve(null),
-    enabled: appleMusic !== null,
+    queryFn: async () => {
+      if (!await MusicLibrary.isAvailableAsync()) return 'unavailable' as const;
+      const permission = await MusicLibrary.getPermissionsAsync();
+      if (!permission.granted) return null;
+
+      const { totalCount } = await MusicLibrary.getAssetsAsync({
+        first: 1,
+        availability: 'all',
+        artwork: 'none',
+      });
+      return totalCount;
+    },
+    enabled: Platform.OS === 'ios',
     staleTime: 30_000,
   });
   const connect = useMutation({
-    mutationFn: () => appleMusic?.requestAccess() ?? Promise.resolve(false),
+    mutationFn: async () => (await MusicLibrary.requestPermissionsAsync()).granted,
     onSuccess: () => songs.refetch(),
   });
 
-  if (!appleMusic) {
+  if (Platform.OS !== 'ios' || songs.data === 'unavailable') {
     return (
       <View style={a.px_20}>
         <Text style={t.atoms.text_secondary}>

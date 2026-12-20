@@ -55,8 +55,8 @@ jobs:
           SKIP_BUNDLING: '1'
         run: |
           xcodebuild build \
-            -workspace ios/listeningbuddies.xcworkspace \
-            -scheme listeningbuddies \
+            -workspace ios/LB.xcworkspace \
+            -scheme LB \
             -configuration Debug \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/listeningbuddies-build" \
@@ -66,7 +66,7 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          app="$RUNNER_TEMP/listeningbuddies-build/Build/Products/Debug-iphoneos/listeningbuddies.app"
+          app="$RUNNER_TEMP/listeningbuddies-build/Build/Products/Debug-iphoneos/LB.app"
           test -d "$app"
           mkdir -p "$RUNNER_TEMP/Payload"
           cp -R "$app" "$RUNNER_TEMP/Payload/"
@@ -94,14 +94,13 @@ jobs:
         env:
           FLUXER_WEBHOOK: ${{ secrets.FLUXER_WEBHOOK }}
         run: |
-          if [[ -z "$DISCORD_WEBHOOK" && -z "$FLUXER_WEBHOOK" ]]; then
-            echo '::error::Configure DISCORD_WEBHOOK or FLUXER_WEBHOOK.'
+          if [[ -z "$FLUXER_WEBHOOK" ]]; then
+            echo '::error::Configure FLUXER_WEBHOOK.'
             exit 1
           fi
 
           message="listeningbuddies dev ($GITHUB_REF_NAME ${GITHUB_SHA:0:7}) has been updated on iOS, check it out!"
 
-          IPA: $R2_OBJECT_KEY
           payload=$(jq -n --arg content "$message" '{content: $content, allowed_mentions: {parse: []}}')
 
           status=0

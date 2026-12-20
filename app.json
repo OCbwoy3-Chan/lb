@@ -37,6 +37,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-music-library",
+        {
+          "musicLibraryPermission": "Listening Buddies uses your Apple Music library to show how many songs you have."
+        }
       ]
     ],
     "experiments": {
