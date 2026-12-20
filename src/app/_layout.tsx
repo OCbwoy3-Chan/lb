@@ -1,12 +1,14 @@
 import { I18nProvider } from '@lingui/react';
-import { ThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Text } from 'react-native';
 
 import { useTheme } from '@/alf';
-import AppTabs from '@/components/app-tabs';
+import { AccountProvider } from '@/auth/account-provider';
 import { i18n } from '@/i18n';
 import { QueryProvider } from '@/query/provider';
+
+export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const theme = useTheme();
@@ -16,7 +18,12 @@ export default function RootLayout() {
       <QueryProvider>
         <ThemeProvider value={theme.navigation}>
           <StatusBar style="auto" />
-          <AppTabs />
+          <AccountProvider>
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="account" options={{ presentation: 'modal' }} />
+            </Stack>
+          </AccountProvider>
         </ThemeProvider>
       </QueryProvider>
     </I18nProvider>

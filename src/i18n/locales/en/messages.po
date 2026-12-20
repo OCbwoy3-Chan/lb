@@ -8,46 +8,118 @@ msgstr ""
 "Language: en\n"
 
 #. placeholder {0}: songs.data
-#: src/components/library-song-count.tsx:49
+#: src/components/library-song-count.tsx:54
 msgid "{0, plural, one {# song} other {# songs}}"
 msgstr "{0, plural, one {# song} other {# songs}}"
 
-#: src/components/library-song-count.tsx:57
+#: src/app/account.tsx:31
+msgid "Account"
+msgstr "Account"
+
+#: src/components/library-song-count.tsx:62
 msgid "Allow Apple Music access in Settings to see your song count."
 msgstr "Allow Apple Music access in Settings to see your song count."
 
-#: src/components/library-song-count.tsx:37
+#: src/components/library-song-count.tsx:42
 msgid "Apple Music library access is available in the iOS app."
 msgstr "Apple Music library access is available in the iOS app."
 
-#: src/components/library-song-count.tsx:36
+#: src/components/library-song-count.tsx:41
 msgid "Apple Music library access requires an iOS development build."
 msgstr "Apple Music library access requires an iOS development build."
 
-#: src/components/library-song-count.tsx:66
+#: src/app/account.tsx:23
+msgid "AT Protocol account"
+msgstr "AT Protocol account"
+
+#: src/app/account.tsx:54
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/app/account.tsx:83
+msgid "Close account"
+msgstr "Close account"
+
+#: src/components/library-song-count.tsx:67
 msgid "Connect Apple Music"
 msgstr "Connect Apple Music"
 
-#: src/components/library-song-count.tsx:54
+#: src/components/library-song-count.tsx:59
 msgid "Could not load your Apple Music library."
 msgstr "Could not load your Apple Music library."
+
+#: src/app/account.tsx:28
+msgid "Could not restore your saved session. Try again."
+msgstr "Could not restore your saved session. Try again."
+
+#: src/app/account.tsx:29
+msgid "Could not sign in. Check your handle and try again."
+msgstr "Could not sign in. Check your handle and try again."
+
+#: src/app/account.tsx:30
+msgid "Could not sign out. Try again."
+msgstr "Could not sign out. Try again."
+
+#: src/app/account.tsx:52
+msgid "Enter your handle, for example alice.bsky.social."
+msgstr "Enter your handle, for example alice.bsky.social."
 
 #: src/i18n/messages.ts:4
 msgid "Home"
 msgstr "Home"
 
-#: src/i18n/messages.ts:5
+#: src/i18n/messages.ts:7
 msgid "Library"
 msgstr "Library"
 
-#: src/i18n/messages.ts:10
+#: src/i18n/messages.ts:5
+msgid "New"
+msgstr "New"
+
+#: src/app/account.tsx:23
+msgid "Not logged in"
+msgstr "Not logged in"
+
+#: src/i18n/messages.ts:12
 msgid "Not Playing"
 msgstr "Not Playing"
 
-#: src/components/library-song-count.tsx:66
+#: src/components/account-button.tsx:12
+msgid "Open account"
+msgstr "Open account"
+
+#: src/app/account.tsx:78
+msgid "Pair Account"
+msgstr "Pair Account"
+
+#: src/i18n/messages.ts:6
+msgid "Radio"
+msgstr "Radio"
+
+#: src/components/library-song-count.tsx:67
 msgid "Refresh song count"
 msgstr "Refresh song count"
 
-#: src/i18n/messages.ts:6
+#: src/i18n/messages.ts:8
 msgid "Search"
 msgstr "Search"
+
+#: src/app/account.tsx:56
+msgid "Sign In"
+msgstr "Sign In"
+
+#: src/app/account.tsx:112
+msgid "Sign in using the account you already have on the AT Protocol network."
+msgstr "Sign in using the account you already have on the AT Protocol network."
+
+#: src/app/account.tsx:51
+msgid "Sign in with AT Protocol"
+msgstr "Sign in with AT Protocol"
+
+#: src/app/account.tsx:124
+msgid "Sign Out"
+msgstr "Sign Out"
+
+#: src/app/account.tsx:24
+msgid "Tap to sign in with AT Protocol"
+msgstr "Tap to sign in with AT Protocol"

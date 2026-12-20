@@ -3,9 +3,10 @@ import { useLingui } from '@lingui/react';
 import { Plural } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import * as MusicLibrary from 'expo-music-library';
-import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { atoms as a, useTheme } from '@/alf';
+import { AppButton, AppText } from './ui';
 
 export default function LibrarySongCount() {
   const t = useTheme();
@@ -35,11 +36,11 @@ export default function LibrarySongCount() {
   if (Platform.OS !== 'ios' || songs.data === 'unavailable') {
     return (
       <View style={a.px_20}>
-        <Text style={t.atoms.text_secondary}>
+        <AppText tone="secondary">
           {Platform.OS === 'ios'
             ? _(msg`Apple Music library access requires an iOS development build.`)
             : _(msg`Apple Music library access is available in the iOS app.`)}
-        </Text>
+        </AppText>
       </View>
     );
   }
@@ -49,27 +50,22 @@ export default function LibrarySongCount() {
   return (
     <View style={[a.px_20, a.gap_2]}>
       {typeof songs.data === 'number' && (
-        <Text style={[a.text_screen_title, a.font_bold, t.atoms.text]} accessibilityLiveRegion="polite">
+        <AppText variant="title" accessibilityLiveRegion="polite">
           <Plural value={songs.data} one="# song" other="# songs" />
-        </Text>
+        </AppText>
       )}
       {loading && <ActivityIndicator color={t.palette.accent} />}
       {(songs.isError || connect.isError) && (
-        <Text style={t.atoms.text_secondary}>{_(msg`Could not load your Apple Music library.`)}</Text>
+        <AppText tone="secondary">{_(msg`Could not load your Apple Music library.`)}</AppText>
       )}
       {songs.data === null && connect.data === false && (
-        <Text style={t.atoms.text_secondary}>{_(msg`Allow Apple Music access in Settings to see your song count.`)}</Text>
+        <AppText tone="secondary">{_(msg`Allow Apple Music access in Settings to see your song count.`)}</AppText>
       )}
       {!loading && (
-        <Pressable
-          accessibilityRole="button"
+        <AppButton
           onPress={() => songs.data === null ? connect.mutate() : songs.refetch()}
-          style={[a.pt_16, a.pb_12]}
-        >
-          <Text style={[a.font_semibold, t.atoms.text_accent]}>
-            {songs.data === null ? _(msg`Connect Apple Music`) : _(msg`Refresh song count`)}
-          </Text>
-        </Pressable>
+          label={songs.data === null ? _(msg`Connect Apple Music`) : _(msg`Refresh song count`)}
+        />
       )}
     </View>
   );

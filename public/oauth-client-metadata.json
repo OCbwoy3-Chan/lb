@@ -1,0 +1,12 @@
+{
+  "client_id": "https://listeningbuddies.wisp.place/oauth-client-metadata.json",
+  "client_name": "Listening Buddies",
+  "client_uri": "https://listeningbuddies.wisp.place",
+  "redirect_uris": ["place.wisp.listeningbuddies:/auth/callback"],
+  "scope": "atproto",
+  "token_endpoint_auth_method": "none",
+  "response_types": ["code"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "application_type": "native",
+  "dpop_bound_access_tokens": true
+}

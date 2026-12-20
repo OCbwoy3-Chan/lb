@@ -10,11 +10,14 @@
     "ios": {
       "icon": "./assets/expo.icon",
       "bundleIdentifier": "stream.kralsei.listeningbuddies",
+      "scheme": "place.wisp.listeningbuddies",
       "infoPlist": {
         "NSAppleMusicUsageDescription": "NSAppleMusicUsageDescription"
       }
     },
     "android": {
+      "package": "stream.kralsei.listeningbuddies",
+      "scheme": "stream.kralsei.listeningbuddies",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

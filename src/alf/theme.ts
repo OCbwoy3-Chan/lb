@@ -23,6 +23,9 @@ const brandPalette = {
 const appPalettes = {
   light: {
     background: '#FFFFFF',
+    groupedBackground: '#F2F2F7',
+    surface: '#FFFFFF',
+    separator: '#DADAE2',
     text: '#141318',
     textSecondary: '#33323A',
     accent: '#7543C7',
@@ -30,6 +33,9 @@ const appPalettes = {
   },
   dark: {
     background: '#000000',
+    groupedBackground: '#000000',
+    surface: '#1C1C1E',
+    separator: '#38383A',
     text: '#FFFFFF',
     textSecondary: '#DDDBE2',
     accent: '#C3A6FF',

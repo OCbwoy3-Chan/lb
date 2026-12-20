@@ -20,7 +20,7 @@ export default function AppTabs() {
       </View>
       <TabList asChild>
         <View nativeID="music-tab-bar" style={[a.absolute, a.self_center, a.flex_row, a.gap_2, a.rounded_full, { bottom: 16, width: '94%', maxWidth: 390, padding: 5 }]}>
-          <TabTrigger name="home" href="/" asChild>
+          <TabTrigger name="home" href="/(tabs)/index" asChild>
             <TabButton label={_(pageMessages.home)} icon={{ web: 'home' }} />
           </TabTrigger>
           <TabTrigger name="library" href="/library" asChild>

@@ -1,5 +1,5 @@
-import MusicScreen from '@/components/music-screen';
 import LibrarySongCount from '@/components/library-song-count';
+import MusicScreen from '@/components/music-screen';
 import { pageMessages } from '@/i18n/messages';
 
 export default function LibraryScreen() {
