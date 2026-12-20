@@ -1,0 +1,20 @@
+{
+  "products": [
+    {
+      "name": "AppleMusic",
+      "podName": "AppleMusic",
+      "platforms": ["iOS(\"16.4\")"],
+      "externalDependencies": ["expo-modules-core/ExpoModulesCore"],
+      "targets": [
+        {
+          "type": "swift",
+          "name": "AppleMusic",
+          "path": "ios",
+          "pattern": "*.swift",
+          "dependencies": ["expo-modules-core/ExpoModulesCore"],
+          "linkedFrameworks": ["MusicKit"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,32 +1,39 @@
+import { useLingui } from '@lingui/react';
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
+import { Platform } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/alf';
+import { pageMessages } from '@/i18n/messages';
+import MiniPlayer from './mini-player';
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const t = useTheme();
+  const { _ } = useLingui();
 
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+    <NativeTabs tintColor={t.palette.accent} minimizeBehavior="onScrollDown">
+      {Platform.OS === 'ios' && (
+        <NativeTabs.BottomAccessory>
+          <PlayerAccessory />
+        </NativeTabs.BottomAccessory>
+      )}
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+        <NativeTabs.Trigger.Label>{_(pageMessages.home)}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
+      <NativeTabs.Trigger name="library">
+        <NativeTabs.Trigger.Icon sf="music.note.list" md="library_music" />
+        <NativeTabs.Trigger.Label>{_(pageMessages.library)}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="search">
+        <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
+        <NativeTabs.Trigger.Label>{_(pageMessages.search)}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
+}
+
+function PlayerAccessory() {
+  const placement = NativeTabs.BottomAccessory.usePlacement();
+  return <MiniPlayer compact={placement === 'inline'} />;
 }

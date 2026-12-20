@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "listeningbuddies",
+    "name": "LB",
     "slug": "listeningbuddies",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,11 @@
     "scheme": "listeningbuddies",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "stream.kralsei.listeningbuddies",
+      "infoPlist": {
+        "NSAppleMusicUsageDescription": "NSAppleMusicUsageDescription"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -25,6 +29,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-dev-client",
       [
         "expo-splash-screen",
         {

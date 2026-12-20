@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-20 13:45+0200\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. placeholder {0}: songs.data
+#: src/components/library-song-count.tsx:49
+msgid "{0, plural, one {# song} other {# songs}}"
+msgstr "{0, plural, one {# song} other {# songs}}"
+
+#: src/components/library-song-count.tsx:57
+msgid "Allow Apple Music access in Settings to see your song count."
+msgstr "Allow Apple Music access in Settings to see your song count."
+
+#: src/components/library-song-count.tsx:37
+msgid "Apple Music library access is available in the iOS app."
+msgstr "Apple Music library access is available in the iOS app."
+
+#: src/components/library-song-count.tsx:36
+msgid "Apple Music library access requires an iOS development build."
+msgstr "Apple Music library access requires an iOS development build."
+
+#: src/components/library-song-count.tsx:66
+msgid "Connect Apple Music"
+msgstr "Connect Apple Music"
+
+#: src/components/library-song-count.tsx:54
+msgid "Could not load your Apple Music library."
+msgstr "Could not load your Apple Music library."
+
+#: src/i18n/messages.ts:4
+msgid "Home"
+msgstr "Home"
+
+#: src/i18n/messages.ts:5
+msgid "Library"
+msgstr "Library"
+
+#: src/i18n/messages.ts:10
+msgid "Not Playing"
+msgstr "Not Playing"
+
+#: src/components/library-song-count.tsx:66
+msgid "Refresh song count"
+msgstr "Refresh song count"
+
+#: src/i18n/messages.ts:6
+msgid "Search"
+msgstr "Search"

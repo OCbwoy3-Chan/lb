@@ -7,3 +7,45 @@
   --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
 }
+
+#music-tab-bar, #music-mini-player {
+  background: rgba(248, 246, 252, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 24px rgba(30, 20, 50, 0.13);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+
+}
+
+@media (prefers-color-scheme: dark) {
+  #music-tab-bar, #music-mini-player {
+    background: rgba(32, 29, 38, 0.8);
+    border-color: rgba(255, 255, 255, 0.13);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  #music-tab-bar, #music-mini-player { background: #f8f6fc; backdrop-filter: none; }
+  @media (prefers-color-scheme: dark) {
+    #music-tab-bar, #music-mini-player { background: #201d26; }
+  }
+}
+
+#music-tab-bar { bottom: max(16px, env(safe-area-inset-bottom)) !important; }
+#music-mini-player { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px) !important; }
+
+@keyframes alf-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes alf-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes alf-zoom-in { from { transform: scale(0.96); } to { transform: scale(1); } }
+@keyframes alf-zoom-out { from { transform: scale(1); } to { transform: scale(0.96); } }
+@keyframes alf-slide-in-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes alf-slide-out-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes alf-zoom-fade-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes alf-zoom-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes alf-zoom-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes alf-slide-in-left { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes alf-slide-out-left { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes alf-zoom-fade-in { from { opacity: 0; } to { opacity: 1; } }
+}

@@ -1,118 +1,62 @@
-import {
-  Tabs,
-  TabList,
-  TabTrigger,
-  TabSlot,
-  TabTriggerSlotProps,
-  TabListProps,
-} from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
+import { useLingui } from '@lingui/react';
+import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ComponentProps } from 'react';
-import { Pressable, useColorScheme, View, StyleSheet } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
-
-import { ExternalLink } from './external-link';
-import { ThemedText } from './themed-text';
-import { ThemedView } from './themed-view';
+import { atoms as a, useTheme } from '@/alf';
+import { pageMessages } from '@/i18n/messages';
+import '@/global.css';
+import MiniPlayer from './mini-player';
 
 export default function AppTabs() {
+  const { _ } = useLingui();
+
   return (
-    <Tabs>
-      <TabSlot style={{ height: '100%' }} />
+    <Tabs style={a.flex_1}>
+      <TabSlot style={a.flex_1} />
+      <View nativeID="music-mini-player" style={[a.absolute, a.self_center, a.rounded_full, { bottom: 86, width: '94%', maxWidth: 390, height: 54 }]}>
+        <MiniPlayer />
+      </View>
       <TabList asChild>
-        <CustomTabList>
+        <View nativeID="music-tab-bar" style={[a.absolute, a.self_center, a.flex_row, a.gap_2, a.rounded_full, { bottom: 16, width: '94%', maxWidth: 390, padding: 5 }]}>
           <TabTrigger name="home" href="/" asChild>
-            <TabButton>Home</TabButton>
+            <TabButton label={_(pageMessages.home)} icon={{ web: 'home' }} />
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <TabButton>Explore</TabButton>
+          <TabTrigger name="library" href="/library" asChild>
+            <TabButton label={_(pageMessages.library)} icon={{ web: 'library_music' }} />
           </TabTrigger>
-        </CustomTabList>
+          <TabTrigger name="search" href="/search" asChild>
+            <TabButton label={_(pageMessages.search)} icon={{ web: 'search' }} />
+          </TabTrigger>
+        </View>
       </TabList>
     </Tabs>
   );
 }
 
-type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
+type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'> & {
+  label: string;
+  icon: SymbolViewProps['name'];
+};
 
-export function TabButton({ children, isFocused, ...props }: TabButtonProps) {
+function TabButton({ label, icon, isFocused, ...props }: TabButtonProps) {
+  const t = useTheme();
+  const color = isFocused ? t.palette.accent : t.palette.textSecondary;
+
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
-      <ThemedView
-        type={isFocused ? 'backgroundSelected' : 'backgroundElement'}
-        style={styles.tabButtonView}>
-        <ThemedText type="small" themeColor={isFocused ? 'text' : 'textSecondary'}>
-          {children}
-        </ThemedText>
-      </ThemedView>
+    <Pressable
+      {...props}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isFocused }}
+      style={({ pressed }) => [
+        a.flex_1, a.items_center, a.justify_center, a.rounded_full, a.gap_2,
+        { minHeight: 54 },
+        isFocused && t.atoms.bg_selected,
+        pressed && { opacity: 0.65 },
+      ]}>
+      <SymbolView name={icon} tintColor={color} size={24} />
+      <Text style={[a.text_tab_label, a.font_semibold, isFocused ? t.atoms.text_accent : t.atoms.text_secondary]}>{label}</Text>
     </Pressable>
   );
 }
-
-export function CustomTabList(props: TabListProps) {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
-  return (
-    <View {...props} style={styles.tabListContainer}>
-      <ThemedView type="backgroundElement" style={styles.innerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          Expo Starter
-        </ThemedText>
-
-        {props.children}
-
-        <ExternalLink href="https://docs.expo.dev" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">Docs</ThemedText>
-            <SymbolView
-              tintColor={colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
-          </Pressable>
-        </ExternalLink>
-      </ThemedView>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  tabListContainer: {
-    position: 'absolute',
-    width: '100%',
-    padding: Spacing.three,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
-  },
-  innerContainer: {
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.five,
-    borderRadius: Spacing.five,
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexGrow: 1,
-    gap: Spacing.two,
-    maxWidth: MaxContentWidth,
-  },
-  brandText: {
-    marginRight: 'auto',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  tabButtonView: {
-    paddingVertical: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    borderRadius: Spacing.three,
-  },
-  externalPressable: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: Spacing.one,
-    marginLeft: Spacing.three,
-  },
-});
