@@ -7,12 +7,13 @@ import { useEffect } from 'react';
 import { ActivityIndicator, Alert, PlatformColor, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import appIcon from '@/assets/images/icon.png';
 import { useTheme } from '@/alf';
+import appIcon from '@/assets/images/icon.png';
 import { useAccount } from '@/auth/account-provider';
 import { useAccountProfile } from '@/auth/profile';
 import { AccountAvatar } from '@/components/account-avatar';
 import { AppText } from '@/components/ui';
+import { Trans } from '@lingui/react/macro';
 
 export default function AccountScreen() {
   const { _ } = useLingui();
@@ -33,7 +34,7 @@ export default function AccountScreen() {
 
   function close() {
     if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)/index');
+    else router.replace('/(tabs)');
   }
 
   function openAccount() {
@@ -49,7 +50,7 @@ export default function AccountScreen() {
 
     Alert.prompt(
       _(msg`Sign in with AT Protocol`),
-      _(msg`Enter your handle, for example alice.bsky.social.`),
+      _(msg`Enter your handle, for example kris.kralsei.stream.`),
       [
         { text: _(msg`Cancel`), style: 'cancel' },
         {
@@ -75,7 +76,9 @@ export default function AccountScreen() {
           <View style={styles.headerTitle}>
             <Image source={appIcon} style={styles.appIcon} contentFit="cover" />
             <AppText accessibilityRole="header" variant="headline" style={styles.title}>
-              {_(msg`Pair Account`)}
+              <Trans>
+                i hate react native
+              </Trans>
             </AppText>
           </View>
           <Pressable

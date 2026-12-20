@@ -12,7 +12,7 @@
       "bundleIdentifier": "stream.kralsei.listeningbuddies",
       "scheme": "place.wisp.listeningbuddies",
       "infoPlist": {
-        "NSAppleMusicUsageDescription": "NSAppleMusicUsageDescription"
+        "NSAppleMusicUsageDescription": "Listening Buddies uses your Apple Music library to browse and play your songs."
       }
     },
     "android": {
@@ -44,7 +44,7 @@
       [
         "expo-music-library",
         {
-          "musicLibraryPermission": "Listening Buddies uses your Apple Music library to show how many songs you have."
+          "musicLibraryPermission": "Listening Buddies uses your Apple Music library to browse and play your songs."
         }
       ]
     ],

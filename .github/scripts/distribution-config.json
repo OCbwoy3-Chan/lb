@@ -1,0 +1,12 @@
+{
+  "stateKey": "softwaredistribution/listeningbuddies.buildstate",
+  "ipaKey": "listeningbuddies-dev.ipa",
+  "app": {
+    "name": "Listening Buddies (Dev)",
+    "bundleIdentifier": "stream.kralsei.listeningbuddies",
+    "developerName": "Kris",
+    "localizedDescription": "STUPID ATPROTO THING!!!!",
+    "iconURL": "https://depot.tenna.party/listeningbuddies/icon.png",
+    "category": "entertainment"
+  }
+}

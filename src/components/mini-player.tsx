@@ -1,29 +1,62 @@
+import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { SymbolView } from 'expo-symbols';
-import { View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { atoms as a, useTheme } from '@/alf';
 import { playerMessages } from '@/i18n/messages';
+import { usePlayer } from '@/music/player-provider';
+import { SongArtwork } from './song-artwork';
 import { AppText } from './ui';
 
 export default function MiniPlayer({ compact = false }: { compact?: boolean }) {
   const t = useTheme();
   const { _ } = useLingui();
+  const { song, busy, available, toggle, skipNext } = usePlayer();
+  const disabled = !available || !song || busy;
 
   return (
     <View style={[a.flex_1, a.flex_row, a.items_center, { paddingHorizontal: compact ? 8 : 12, gap: compact ? 6 : 12 }]}>
-      <View style={[a.items_center, a.justify_center, t.atoms.bg_selected, { width: compact ? 28 : 38, height: compact ? 28 : 38, borderRadius: 10 }]}>
-        <SymbolView name={{ ios: 'music.note', android: 'music_note', web: 'music_note' }} size={compact ? 16 : 20} tintColor={t.palette.accent} />
+      <SongArtwork id={song?.id} hasArtwork={song?.hasArtwork} size={compact ? 28 : 38} />
+      <View style={a.flex_1}>
+        <AppText numberOfLines={1} variant={compact ? 'caption' : 'subheadline'} style={a.font_semibold}>
+          {song?.title || _(playerMessages.notPlaying)}
+        </AppText>
+        {!compact && !!song?.artist && <AppText numberOfLines={1} variant="caption" tone="secondary">{song.artist}</AppText>}
       </View>
-      <AppText numberOfLines={1} variant={compact ? 'caption' : 'subheadline'} style={[a.flex_1, a.font_semibold]}>
-        {_(playerMessages.notPlaying)}
-      </AppText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={song?.isPlaying ? _(msg`Pause`) : _(msg`Play`)}
+        accessibilityState={{ disabled, busy }}
+        disabled={disabled}
+        onPress={toggle}
+        style={({ pressed }) => [styles.control, compact && styles.compactControl, { opacity: busy ? 1 : disabled || pressed ? 0.4 : 1 }]}
+      >
+        {busy ? <ActivityIndicator color={t.palette.accent} /> : (
+          <SymbolView
+            name={song?.isPlaying ? { ios: 'pause.fill', android: 'pause', web: 'pause' } : { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }}
+            size={compact ? 18 : 24}
+            tintColor={t.palette.text}
+          />
+        )}
+      </Pressable>
       {!compact && (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[a.flex_row, a.items_center, { gap: 14, opacity: 0.4 }]}>
-          <SymbolView name={{ ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }} size={24} tintColor={t.palette.text} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={_(msg`Next song`)}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={skipNext}
+          style={({ pressed }) => [styles.control, { opacity: disabled || pressed ? 0.4 : 1 }]}
+        >
           <SymbolView name={{ ios: 'forward.fill', android: 'skip_next', web: 'skip_next' }} size={24} tintColor={t.palette.text} />
-        </View>
+        </Pressable>
       )}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  control: { alignItems: 'center', justifyContent: 'center', width: 44, height: 44 },
+  compactControl: { width: 32, height: 38 },
+});

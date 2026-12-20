@@ -6,6 +6,7 @@ import { Text } from 'react-native';
 import { useTheme } from '@/alf';
 import { AccountProvider } from '@/auth/account-provider';
 import { i18n } from '@/i18n';
+import { PlayerProvider } from '@/music/player-provider';
 import { QueryProvider } from '@/query/provider';
 
 export const unstable_settings = { anchor: '(tabs)' };
@@ -19,10 +20,12 @@ export default function RootLayout() {
         <ThemeProvider value={theme.navigation}>
           <StatusBar style="auto" />
           <AccountProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="account" options={{ presentation: 'modal' }} />
-            </Stack>
+            <PlayerProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="account" options={{ presentation: 'modal' }} />
+              </Stack>
+            </PlayerProvider>
           </AccountProvider>
         </ThemeProvider>
       </QueryProvider>

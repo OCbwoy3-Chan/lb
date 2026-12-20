@@ -1,11 +1,5 @@
-import LibrarySongCount from '@/components/library-song-count';
-import MusicScreen from '@/components/music-screen';
-import { pageMessages } from '@/i18n/messages';
+import LibrarySongs from '@/components/library-songs';
 
 export default function LibraryScreen() {
-  return (
-    <MusicScreen title={pageMessages.library}>
-      <LibrarySongCount />
-    </MusicScreen>
-  );
+  return <LibrarySongs />;
 }
