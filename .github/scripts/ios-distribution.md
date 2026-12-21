@@ -20,7 +20,11 @@ the canonical source again. The lock is shared across repositories. The latest
 IPA is written first, then the merged source, with conditional writes on both
 objects. Older integer builds are rejected. Dotted legacy release numbers
 predate the persistent counters and are replaced on the first new publication.
-Keep both workflows on this protocol and do not run the previous publishers.
+Keep both repositories on this protocol and do not run the previous publishers.
+
+Listening Buddies development and production workflows share
+`distribution-config.json`, the build counter, IPA path and AltStore listing.
+The latest successfully published build is the one offered by the shared listing.
 
 ## Recovering an interrupted publication
 

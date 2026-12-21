@@ -65,7 +65,7 @@ export function PlayerSlider({ label, value, disabled, onChange, onPreview }: Pr
 
 const styles = StyleSheet.create({
   touchArea: { minHeight: 44, flexGrow: 1, justifyContent: 'center' },
-  track: { height: 7, backgroundColor: '#594B69', borderRadius: 5, overflow: 'hidden' },
+  track: { height: 7, backgroundColor: '#FFFFFF38', borderRadius: 5, overflow: 'hidden' },
   activeTrack: { height: 11 },
   fill: { height: '100%', backgroundColor: '#C3A6FF' },
 });

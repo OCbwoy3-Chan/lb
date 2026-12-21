@@ -22,12 +22,12 @@ msgstr "{0, plural, one {# song} other {# songs}}"
 msgid "Account"
 msgstr "Account"
 
-#: src/app/player.tsx:106
+#: src/app/player.tsx:122
 msgid "Add to favorites"
 msgstr "Add to favorites"
 
-#: src/app/player.tsx:74
-#: src/app/player.tsx:76
+#: src/app/player.tsx:90
+#: src/app/player.tsx:92
 msgid "AirPlay"
 msgstr "AirPlay"
 
@@ -49,7 +49,7 @@ msgstr "Cancel"
 msgid "Change Server"
 msgstr "Change Server"
 
-#: src/music/player-provider.tsx:112
+#: src/music/player-provider.tsx:165
 msgid "Check your Navidrome connection and try again."
 msgstr "Check your Navidrome connection and try again."
 
@@ -58,8 +58,8 @@ msgid "Close account"
 msgstr "Close account"
 
 #: src/app/player.tsx:46
-msgid "Close player"
-msgstr "Close player"
+#~ msgid "Close player"
+#~ msgstr "Close player"
 
 #: src/app/(tabs)/index.tsx:57
 #: src/components/library-songs.tsx:31
@@ -92,10 +92,10 @@ msgstr "Could not load more songs."
 msgid "Could not load your Navidrome library."
 msgstr "Could not load your Navidrome library."
 
-#: src/app/player.tsx:217
+#: src/app/player.tsx:263
 #: src/components/library-songs.tsx:43
-#: src/music/player-provider.tsx:159
-#: src/music/player-provider.tsx:280
+#: src/music/player-provider.tsx:303
+#: src/music/player-provider.tsx:432
 msgid "Could not play this song. Check your Navidrome connection and try again."
 msgstr "Could not play this song. Check your Navidrome connection and try again."
 
@@ -111,7 +111,7 @@ msgstr "Could not sign in. Check your handle and try again."
 msgid "Could not sign out. Try again."
 msgstr "Could not sign out. Try again."
 
-#: src/music/player-provider.tsx:112
+#: src/music/player-provider.tsx:165
 msgid "Could not update favorite"
 msgstr "Could not update favorite"
 
@@ -136,7 +136,7 @@ msgid "Enter your server address, for example https://music.example.com."
 msgstr "Enter your server address, for example https://music.example.com."
 
 #: src/app/(tabs)/index.tsx:71
-#: src/app/player.tsx:137
+#: src/app/player.tsx:166
 msgid "From your library"
 msgstr "From your library"
 
@@ -152,9 +152,13 @@ msgstr "Library"
 msgid "Listening Buddies"
 msgstr "Listening Buddies"
 
-#: src/app/player.tsx:154
+#: src/app/player.tsx:183
 msgid "Load more songs"
 msgstr "Load more songs"
+
+#: src/components/player-dismiss-handle.tsx:22
+msgid "Minimize player"
+msgstr "Minimize player"
 
 #: src/app/(tabs)/index.tsx:102
 msgid "More to explore"
@@ -164,12 +168,13 @@ msgstr "More to explore"
 msgid "New"
 msgstr "New"
 
-#: src/app/player.tsx:207
-#: src/components/mini-player.tsx:52
+#: src/app/player.tsx:259
+#: src/components/mini-player.tsx:30
+#: src/components/mini-player.tsx:67
 msgid "Next song"
 msgstr "Next song"
 
-#: src/app/player.tsx:139
+#: src/app/player.tsx:168
 msgid "No upcoming songs"
 msgstr "No upcoming songs"
 
@@ -182,41 +187,42 @@ msgid "Not Playing"
 msgstr "Not Playing"
 
 #: src/app/player.tsx:48
-msgid "Now playing"
-msgstr "Now playing"
+#~ msgid "Now playing"
+#~ msgstr "Now playing"
 
 #: src/components/account-button.tsx:12
 msgid "Open account"
 msgstr "Open account"
 
-#: src/components/mini-player.tsx:22
+#: src/components/mini-player.tsx:27
 msgid "Open player"
 msgstr "Open player"
 
 #: src/app/(tabs)/index.tsx:79
-#: src/app/player.tsx:204
+#: src/app/player.tsx:256
 #: src/components/library-songs.tsx:92
-#: src/components/mini-player.tsx:35
+#: src/components/mini-player.tsx:50
 msgid "Pause"
 msgstr "Pause"
 
 #: src/app/(tabs)/index.tsx:79
-#: src/app/player.tsx:204
+#: src/app/player.tsx:256
 #: src/components/library-songs.tsx:92
-#: src/components/mini-player.tsx:35
+#: src/components/mini-player.tsx:50
 msgid "Play"
 msgstr "Play"
 
-#: src/app/player.tsx:192
+#: src/app/player.tsx:219
 msgid "Playback position"
 msgstr "Playback position"
 
-#: src/music/player-provider.tsx:159
-#: src/music/player-provider.tsx:280
+#: src/music/player-provider.tsx:303
+#: src/music/player-provider.tsx:432
 msgid "Playback unavailable"
 msgstr "Playback unavailable"
 
-#: src/app/player.tsx:201
+#: src/app/player.tsx:253
+#: src/components/mini-player.tsx:29
 msgid "Previous song"
 msgstr "Previous song"
 
@@ -228,19 +234,19 @@ msgstr "Radio"
 msgid "Recently played"
 msgstr "Recently played"
 
-#: src/app/player.tsx:106
+#: src/app/player.tsx:122
 msgid "Remove from favorites"
 msgstr "Remove from favorites"
 
-#: src/app/player.tsx:120
+#: src/app/player.tsx:149
 msgid "Repeat off"
 msgstr "Repeat off"
 
-#: src/app/player.tsx:120
+#: src/app/player.tsx:149
 msgid "Repeat queue"
 msgstr "Repeat queue"
 
-#: src/app/player.tsx:120
+#: src/app/player.tsx:149
 msgid "Repeat song"
 msgstr "Repeat song"
 
@@ -252,7 +258,7 @@ msgstr "Search"
 msgid "Select a Navidrome server"
 msgstr "Select a Navidrome server"
 
-#: src/app/player.tsx:130
+#: src/app/player.tsx:159
 msgid "Shuffle"
 msgstr "Shuffle"
 
@@ -282,9 +288,9 @@ msgstr "Sign Out"
 msgid "Try again"
 msgstr "Try again"
 
-#: src/app/player.tsx:80
-#: src/app/player.tsx:83
-#: src/app/player.tsx:136
+#: src/app/player.tsx:96
+#: src/app/player.tsx:99
+#: src/app/player.tsx:165
 msgid "Up next"
 msgstr "Up next"
 
@@ -293,7 +299,7 @@ msgstr "Up next"
 msgid "Update your development build to enable Navidrome playback."
 msgstr "Update your development build to enable Navidrome playback."
 
-#: src/app/player.tsx:213
+#: src/app/player.tsx:237
 msgid "Volume"
 msgstr "Volume"
 

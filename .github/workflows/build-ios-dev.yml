@@ -56,7 +56,7 @@ jobs:
 
       - name: Set Expo iOS build number
         run: |
-          node -e 'const fs = require("node:fs"); const config = require("./app.json"); config.expo.ios.buildNumber = process.env.IOS_BUILD_NUMBER; fs.writeFileSync("app.json", JSON.stringify(config, null, 2) + "\n");'
+          node -e 'const fs = require("node:fs"); const config = require("./app.json"); config.expo.name = "LB"; config.expo.ios.buildNumber = process.env.IOS_BUILD_NUMBER; fs.writeFileSync("app.json", JSON.stringify(config, null, 2) + "\n");'
 
       # Reuse compiler and CocoaPods caches across allocated build numbers.
       - name: Setup Xcode

@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react';
 import { Tabs, TabList, TabSlot, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ComponentProps } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { atoms as a, useTheme } from '@/alf';
@@ -23,8 +23,10 @@ export default function AppTabs() {
         <MiniPlayer />
       </View>
       <TabList asChild>
-        <View nativeID="music-tab-bar" style={[a.self_center, a.flex_row, a.rounded_full, { width: '94%', maxWidth: 440, padding: 5 },
-          web ? [a.absolute, { bottom: 16 }] : { marginVertical: 6, backgroundColor: palette.surface, borderColor: palette.separator, borderWidth: 1 }]}>
+        <View nativeID="music-tab-bar" style={StyleSheet.flatten([
+          a.self_center, a.flex_row, a.rounded_full, { width: '94%', maxWidth: 440, padding: 5 },
+          web ? [a.absolute, { bottom: 16 }] : { marginVertical: 6, backgroundColor: palette.surface, borderColor: palette.separator, borderWidth: 1 },
+        ])}>
           <TabTrigger name="home" href="/(tabs)" asChild>
             <TabButton label={_(pageMessages.home)} icon={{ android: 'home', web: 'home' }} />
           </TabTrigger>

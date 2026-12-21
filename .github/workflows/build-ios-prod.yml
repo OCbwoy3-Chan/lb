@@ -1,0 +1,163 @@
+name: Build iOS production IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'shit' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Compile translations
+        run: bun run i18n:compile
+
+      - name: Lint and typecheck
+        run: |
+          bun x expo lint
+          bun x tsc --noEmit
+
+      - name: Setup distribution tooling
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install distribution dependencies
+        run: python -m pip install boto3==1.45.5
+
+      - name: Reserve iOS build number
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          build_number=$(python .github/scripts/ios-distribution.py --config .github/scripts/distribution-config.json reserve)
+          echo "IOS_BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
+          echo "Reserved iOS build $build_number"
+
+      - name: Set Expo iOS build number
+        run: |
+          node -e 'const fs = require("node:fs"); const config = require("./app.json"); config.expo.ios.buildNumber = process.env.IOS_BUILD_NUMBER; fs.writeFileSync("app.json", JSON.stringify(config, null, 2) + "\n");'
+
+      # Reuse compiler and CocoaPods caches across allocated build numbers.
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Configure native build environment
+        run: |
+          echo 'RCT_USE_RN_DEP=1' >> "$GITHUB_ENV"
+          echo 'RCT_USE_PREBUILT_RNCORE=1' >> "$GITHUB_ENV"
+          echo 'EXPO_USE_PRECOMPILED_MODULES=1' >> "$GITHUB_ENV"
+          echo 'USE_CCACHE=1' >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+
+      - name: Install ccache
+        run: brew install ccache
+
+      - name: Generate native iOS project
+        run: bun x expo prebuild --platform ios --no-install
+
+      # CNG normally creates Podfile.lock during pod install, so fall back to bun.lock.
+      - name: Cache compiler outputs
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ios-ccache-${{ hashFiles('ios/Podfile.lock') || hashFiles('bun.lock') }}-${{ github.run_id }}
+          restore-keys: |
+            ios-ccache-${{ hashFiles('ios/Podfile.lock') || hashFiles('bun.lock') }}-
+            ios-ccache-
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: ios-prod-pods-${{ hashFiles('ios/Podfile.lock') || hashFiles('bun.lock') }}
+
+      - name: Install CocoaPods dependencies
+        run: bun x pod-install --non-interactive
+
+      - name: Build unsigned production app
+        run: |
+          xcodebuild -quiet build \
+            -workspace ios/ListeningBuddies.xcworkspace \
+            -scheme ListeningBuddies \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/listeningbuddies-build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          app="$RUNNER_TEMP/listeningbuddies-build/Build/Products/Release-iphoneos/ListeningBuddies.app"
+          test -d "$app"
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$app" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          zip -qry listeningbuddies-dev.ipa Payload
+
+      - name: Upload production IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: listeningbuddies-dev-ios
+          path: ${{ runner.temp }}/listeningbuddies-dev.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA and shared AltStore source
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python .github/scripts/ios-distribution.py --config .github/scripts/distribution-config.json \
+            publish "$RUNNER_TEMP/listeningbuddies-dev.ipa" "$IOS_BUILD_NUMBER"
+
+      - name: Notify Fluxer
+        env:
+          FLUXER_WEBHOOK: ${{ secrets.FLUXER_WEBHOOK }}
+        run: |
+          if [[ -z "$FLUXER_WEBHOOK" ]]; then
+            echo '::error::Configure FLUXER_WEBHOOK.'
+            exit 1
+          fi
+
+          message="Listening Buddies production ($GITHUB_REF_NAME ${GITHUB_SHA:0:7}) has been updated on iOS, check it out!"
+
+          payload=$(jq -n --arg content "$message" '{content: $content, allowed_mentions: {parse: []}}')
+
+          status=0
+          for webhook in "$FLUXER_WEBHOOK"; do
+            if [[ -n "$webhook" ]]; then
+              if ! curl --silent --show-error --fail --max-time 30 \
+                --output /dev/null \
+                --header 'Content-Type: application/json' \
+                --data "$payload" \
+                "$webhook"; then
+                status=1
+              fi
+            fi
+          done
+          exit "$status"

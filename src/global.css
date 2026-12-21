@@ -49,3 +49,16 @@
   @keyframes alf-slide-out-left { from { opacity: 1; } to { opacity: 0; } }
   @keyframes alf-zoom-fade-in { from { opacity: 0; } to { opacity: 1; } }
 }
+
+#player-artwork {
+  transition: transform 250ms ease-out;
+}
+
+#player-ambient-layer {
+  animation: alf-fade-in 320ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #player-artwork { transition: none; }
+  #player-ambient-layer { animation: none; }
+}
