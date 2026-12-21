@@ -6,13 +6,14 @@ type Props = {
   value: number;
   disabled?: boolean;
   onChange: (value: number) => void;
+  onPreview?: (value: number | null) => void;
 };
 
 function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
 }
 
-export function PlayerSlider({ label, value, disabled, onChange }: Props) {
+export function PlayerSlider({ label, value, disabled, onChange, onPreview }: Props) {
   const width = useRef(1);
   const origin = useRef(0);
   const [draft, setDraft] = useState<number | null>(null);
@@ -20,6 +21,11 @@ export function PlayerSlider({ label, value, disabled, onChange }: Props) {
 
   function fractionAt(event: GestureResponderEvent) {
     return clamp((event.nativeEvent.pageX - origin.current) / width.current);
+  }
+
+  function preview(value: number | null) {
+    setDraft(value);
+    onPreview?.(value);
   }
 
   return (
@@ -39,27 +45,27 @@ export function PlayerSlider({ label, value, disabled, onChange }: Props) {
       onStartShouldSetResponder={() => !disabled}
       onResponderGrant={(event) => {
         origin.current = event.nativeEvent.pageX - event.nativeEvent.locationX;
-        setDraft(fractionAt(event));
+        preview(fractionAt(event));
       }}
-      onResponderMove={(event) => setDraft(fractionAt(event))}
+      onResponderMove={(event) => preview(fractionAt(event))}
       onResponderRelease={(event) => {
-        setDraft(null);
+        preview(null);
         if (!disabled) onChange(fractionAt(event));
       }}
-      onResponderTerminate={() => setDraft(null)}
+      onResponderTerminationRequest={() => false}
+      onResponderTerminate={() => preview(null)}
       style={[styles.touchArea, disabled && { opacity: 0.45 }]}
     >
-      <View pointerEvents="none" style={styles.track}>
+      <View pointerEvents="none" style={[styles.track, draft !== null && styles.activeTrack]}>
         <View style={[styles.fill, { width: `${fraction * 100}%` }]} />
-        <View style={[styles.thumb, { left: `${fraction * 100}%` }]} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  touchArea: { minHeight: 40, flexGrow: 1, justifyContent: 'center', paddingHorizontal: 0 },
-  track: { height: 6, backgroundColor: '#594B69', borderRadius: 3 },
-  fill: { height: 6, backgroundColor: '#D5B8FF', borderRadius: 3 },
-  thumb: { position: 'absolute', top: -4, marginLeft: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: '#E8D8FF' },
+  touchArea: { minHeight: 44, flexGrow: 1, justifyContent: 'center' },
+  track: { height: 7, backgroundColor: '#594B69', borderRadius: 5, overflow: 'hidden' },
+  activeTrack: { height: 11 },
+  fill: { height: '100%', backgroundColor: '#C3A6FF' },
 });

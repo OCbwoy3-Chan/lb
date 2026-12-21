@@ -16,6 +16,9 @@ export type NavidromeSong = {
   artist?: string;
   album?: string;
   coverArt?: string;
+  duration?: number;
+  suffix?: string;
+  starred?: string;
 };
 
 type SubsonicResponse = {
@@ -93,8 +96,15 @@ export async function getSongs(connection: NavidromeConnection, offset: number, 
   return response.searchResult3?.song ?? [];
 }
 
-export function getStreamUrl(connection: NavidromeConnection, song: NavidromeSong) {
-  return navidromeUrl(connection, 'stream', { id: song.id });
+export async function setSongFavorite(connection: NavidromeConnection, id: string, favorite: boolean) {
+  await request(connection, favorite ? 'star' : 'unstar', { id });
+}
+
+export function getStreamUrl(connection: NavidromeConnection, song: NavidromeSong, preferOriginal = false) {
+  // Original iOS-compatible files support byte-range requests and have a finite duration.
+  const nativeFormats = ['mp3', 'm4a', 'aac', 'alac', 'flac', 'wav', 'aiff', 'aif', 'caf', 'mp4'];
+  const original = preferOriginal && nativeFormats.includes(song.suffix?.toLowerCase() ?? '');
+  return navidromeUrl(connection, 'stream', original ? { id: song.id, format: 'raw' } : { id: song.id });
 }
 
 export function getArtworkUrl(connection: NavidromeConnection, coverArt: string, size = 200) {
